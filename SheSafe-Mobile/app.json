@@ -1,15 +1,24 @@
 {
   "expo": {
-    "name": "SheSafe-Mobile",
+    "name": "Nari Suraksha & Sahayata Portal",
     "slug": "SheSafe-Mobile",
-    "version": "1.0.0",
+    "version": "5.0.0",
+    "sdkVersion": "51.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Nari Suraksha & Sahayata Portal uses your location when you trigger an SOS alert so you can include a live map link in your emergency log and SMS draft.",
+        "NSPhotoLibraryUsageDescription": "Nari Suraksha & Sahayata Portal accesses your photo library only when you choose to attach supporting evidence to an incident report."
+      }
     },
     "android": {
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -19,6 +28,21 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Nari Suraksha & Sahayata Portal to access your location when you trigger an SOS alert."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Nari Suraksha & Sahayata Portal to access your photos to attach incident report evidence."
+        }
+      ]
+    ]
   }
 }

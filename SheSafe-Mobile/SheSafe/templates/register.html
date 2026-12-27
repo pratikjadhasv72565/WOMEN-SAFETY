@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Nari Suraksha &amp; Sahayata Portal</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="/static/Login.css">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <div class="login-left">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-shield-heart"></i>
+            </div>
+
+            <div>
+                <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+                <small>Safety & Empowerment</small>
+            </div>
+        </div>
+
+        <div class="left-content">
+
+            <div class="welcome-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <h1>
+                Join the
+                <span>Nari Suraksha &amp; Sahayata Portal</span> community.
+            </h1>
+
+            <p>
+                Create your account to start building your personal
+                safety network, start safety check-ins, submit reports,
+                and access emergency resources 24/7.
+            </p>
+
+            <div class="features">
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <div>
+                        <strong>Emergency SOS & Alerts</strong>
+                        <small>Instant SMS with GPS coordinates</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+
+                    <div>
+                        <strong>Safety Check-In</strong>
+                        <small>Travel with peace of mind</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+
+                    <div>
+                        <strong>Trusted Network</strong>
+                        <small>Connect with your closest circle</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="left-footer">
+            <span>© 2026 Nari Suraksha &amp; Sahayata Portal</span>
+            <span>Women's Safety & Empowerment</span>
+        </div>
+
+    </div>
+
+
+    <div class="login-right">
+
+        <div class="login-box">
+
+            <div class="mobile-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-shield-heart"></i>
+                </div>
+
+                <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+            </div>
+
+            <div class="login-heading">
+
+                <span class="mini-title">GET STARTED</span>
+
+                <h1>Create your account</h1>
+
+                <p>
+                    Enter your details to register with Nari Suraksha &amp; Sahayata Portal.
+                </p>
+
+                {% if error %}
+                <div class="login-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+            </div>
+
+
+            <form id="registerForm" method="POST" action="{% url 'register' %}" novalidate>
+                {% csrf_token %}
+
+                <!-- Username Field -->
+                <div class="form-group" id="group-username">
+                    <label for="username">
+                        Username <span class="req-star">*</span>
+                    </label>
+                    <div class="input-box">
+                        <i class="fa-regular fa-user"></i>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="{{ username|default:'' }}"
+                            placeholder="e.g. priya_sharma"
+                            autocomplete="username"
+                            required
+                        >
+                        <span class="field-status-icon" id="usernameStatus"></span>
+                    </div>
+                    <div class="field-feedback" id="usernameFeedback"></div>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group" id="group-email">
+                    <label for="email">
+                        Email Address <span class="req-star">*</span>
+                    </label>
+                    <div class="input-box">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ email|default:'' }}"
+                            placeholder="e.g. priya@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                        <span class="field-status-icon" id="emailStatus"></span>
+                    </div>
+                    <div class="field-feedback" id="emailFeedback"></div>
+                </div>
+
+                <!-- Phone Number Field -->
+                <div class="form-group" id="group-phone">
+                    <label for="phone">
+                        Phone Number <span class="req-star">*</span>
+                    </label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-phone"></i>
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            value="{{ phone|default:'' }}"
+                            placeholder="10-digit mobile number (e.g. 9876543210)"
+                            autocomplete="tel"
+                            maxlength="15"
+                            required
+                        >
+                        <span class="field-status-icon" id="phoneStatus"></span>
+                    </div>
+                    <div class="field-feedback" id="phoneFeedback"></div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group" id="group-password">
+                    <label for="password">
+                        Password <span class="req-star">*</span>
+                    </label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock"></i>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a strong password (min 8 chars)"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="passwordToggle"
+                            aria-label="Toggle password visibility">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <!-- Password Strength Meter -->
+                    <div class="password-strength-container" id="passwordStrengthContainer" style="display: none;">
+                        <div class="strength-bar-track">
+                            <div class="strength-bar-fill" id="strengthBarFill"></div>
+                        </div>
+                        <div class="strength-label">
+                            <span>Strength:</span>
+                            <strong id="strengthText">Weak</strong>
+                        </div>
+                    </div>
+
+                    <!-- Password Requirements Checklist -->
+                    <div class="password-requirements" id="passwordRequirements">
+                        <div class="req-item" id="req-length">
+                            <i class="fa-solid fa-circle-xmark"></i> 8+ characters
+                        </div>
+                        <div class="req-item" id="req-upper">
+                            <i class="fa-solid fa-circle-xmark"></i> 1 uppercase (A-Z)
+                        </div>
+                        <div class="req-item" id="req-lower">
+                            <i class="fa-solid fa-circle-xmark"></i> 1 lowercase (a-z)
+                        </div>
+                        <div class="req-item" id="req-number">
+                            <i class="fa-solid fa-circle-xmark"></i> 1 number (0-9)
+                        </div>
+                        <div class="req-item" id="req-special">
+                            <i class="fa-solid fa-circle-xmark"></i> 1 symbol (!@#$)
+                        </div>
+                    </div>
+
+                    <div class="field-feedback" id="passwordFeedback"></div>
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="form-group" id="group-confirm-password">
+                    <label for="confirm_password">
+                        Confirm Password <span class="req-star">*</span>
+                    </label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock-open"></i>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Re-enter your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="confirmPasswordToggle"
+                            aria-label="Toggle confirm password visibility">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="field-feedback" id="confirmPasswordFeedback"></div>
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-btn">
+
+                    <span>Create Account</span>
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </button>
+
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+
+                <div class="safe-note">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <div>
+                        <strong>Private & Secure</strong>
+
+                        <p>
+                            Your personal contacts and reports are strictly
+                            private to your account.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <p class="register-text">
+
+                    Already have an account?
+
+                    <a href="{% url 'login' %}">
+                        Sign In
+                    </a>
+
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/static/Login.js"></script>
+
+</body>
+</html>

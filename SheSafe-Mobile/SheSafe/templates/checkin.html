@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Check-In | Nari Suraksha &amp; Sahayata Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/static/checkin.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">
+        <div class="logo-icon">
+            <i class="fa-solid fa-shield-heart"></i>
+        </div>
+        <div>
+            <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+            <small>Safety &amp; Empowerment</small>
+        </div>
+    </a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/checkin/" style="color:#7c3aed; font-weight:700;">Check-In</a>
+        <a href="/trusted-contacts/">Contacts</a>
+        <a href="/safety-report/">Report</a>
+        <a href="/resources/">Resources</a>
+    </nav>
+
+    <form method="POST" action="{% url 'logout' %}" style="display:inline;margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+    </form>
+</header>
+
+<main class="checkin-page">
+    <div class="page-heading">
+        <span class="mini-title">PERSONAL SAFETY</span>
+        <h1>Safety <span>Check-In</span></h1>
+        <p>
+            Track your journey with a server-synced safety timer and mark yourself safe when you arrive.
+        </p>
+    </div>
+
+    {% if messages %}
+    <div style="max-width:1100px;margin:0 auto 20px;">
+        {% for msg in messages %}
+        <div role="alert" style="padding:12px 16px;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:600;background:{% if msg.tags == 'error' %}#fee2e2{% elif msg.tags == 'success' %}#dcfce7{% else %}#f5f0ff{% endif %};color:{% if msg.tags == 'error' %}#b91c1c{% elif msg.tags == 'success' %}#15803d{% else %}#6d28d9{% endif %};border:1px solid {% if msg.tags == 'error' %}#fca5a5{% elif msg.tags == 'success' %}#86efac{% else %}#ddd6fe{% endif %};">
+            {{ msg }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="checkin-container">
+        <div class="status-card">
+            <div class="status-icon" {% if active_checkin %}style="background:#dcfce7; color:#15803d;"{% endif %}>
+                <i class="fa-solid fa-shield-heart"></i>
+            </div>
+
+            <span class="status-label">CURRENT STATUS</span>
+
+            {% if active_checkin %}
+            <h2 id="statusTitle">Check-In Active</h2>
+            <p id="statusText">
+                Active check-in for <strong>{{ active_checkin.trusted_contact }}</strong>.
+                {% if active_checkin.message %}
+                <br><em>"{{ active_checkin.message }}"</em>
+                {% endif %}
+            </p>
+
+            <div id="countdownBox"
+                 data-expires-at="{{ active_checkin.computed_expires_at|date:'c' }}"
+                 data-remaining="{{ active_checkin.remaining_seconds }}"
+                 style="margin:14px 0;padding:14px;border-radius:12px;background:#f5f0ff;color:#4c1d95;font-size:28px;font-weight:800;letter-spacing:1px;">
+                --:--
+            </div>
+
+            <div class="status-badge" id="statusBadge" style="background:#dcfce7; color:#15803d;">
+                <i class="fa-solid fa-circle"></i>
+                Active ({{ active_checkin.duration_minutes }} min)
+            </div>
+            {% else %}
+            <h2 id="statusTitle">You're not checked in</h2>
+            <p id="statusText">
+                Start a safety check-in when you want to track an expected arrival time.
+            </p>
+            <div class="status-badge" id="statusBadge">
+                <i class="fa-solid fa-circle"></i>
+                Not Active
+            </div>
+            {% endif %}
+
+            <p style="margin-top:16px;font-size:12px;color:#645e6d;line-height:1.5;">
+                <i class="fa-solid fa-circle-info"></i>
+                Note: Expiry is tracked on the server. Missed check-ins are marked <strong>Expired</strong> and do <strong>not</strong> automatically send SMS or contact emergency services.
+            </p>
+        </div>
+
+        <div class="checkin-form-card">
+            {% if active_checkin %}
+            <h2>Active Check-In</h2>
+            <p class="form-description">
+                Started at {{ active_checkin.started_at|date:"h:i A" }} &bull; Expected expiry: {{ active_checkin.computed_expires_at|date:"h:i A" }} &bull; Contact: <strong>{{ active_checkin.trusted_contact }}</strong>.
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+                <form method="POST" action="{% url 'complete_checkin' active_checkin.id %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="safe-btn" style="width:100%;text-align:center;">
+                        <i class="fa-solid fa-circle-check"></i>
+                        I'm Safe (Complete Check-In)
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'cancel_checkin' active_checkin.id %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-btn" style="width:100%;text-align:center;">
+                        Cancel Check-In
+                    </button>
+                </form>
+            </div>
+
+            <hr style="border:none; border-top:1px solid #eee; margin:20px 0;">
+            <h3 style="font-size:16px; margin-bottom:10px;">Start a New Check-In (replaces active timer)</h3>
+            {% else %}
+            <h2>Start a Check-In</h2>
+            <p class="form-description">
+                Set how long your check-in should remain active (5 minutes to 24 hours).
+            </p>
+            {% endif %}
+
+            <form method="POST" action="{% url 'checkin' %}" id="checkinForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="duration">Check-In Duration</label>
+                    <select id="duration" name="duration" required>
+                        <option value="15">15 Minutes</option>
+                        <option value="30" selected>30 Minutes</option>
+                        <option value="60">1 Hour</option>
+                        <option value="120">2 Hours</option>
+                        <option value="240">4 Hours</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact">Trusted Contact</label>
+                    {% if contacts %}
+                    <select id="contactSelect" name="contact_id" style="margin-bottom:8px;">
+                        <option value="">-- Choose from your contacts --</option>
+                        {% for c in contacts %}
+                        <option value="{{ c.id }}" data-name="{{ c.name }}" {% if c.is_primary %}selected{% endif %}>
+                            {{ c.name }} ({{ c.get_relationship_display }}{% if c.is_primary %} - Primary{% endif %})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% endif %}
+
+                    <input
+                        type="text"
+                        id="contact"
+                        name="trusted_contact"
+                        placeholder="Enter trusted contact name"
+                        maxlength="100"
+                        {% if contacts and contacts.0.is_primary %}value="{{ contacts.0.name }}"{% endif %}
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Optional Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        maxlength="500"
+                        placeholder="Example: I'm travelling home. I'll check in when I arrive."
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="start-btn" id="startCheckin">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Start Safety Check-In
+                </button>
+            </form>
+        </div>
+    </section>
+
+    {% if recent_checkins %}
+    <section style="max-width:1100px;margin:40px auto 0;background:#fff;border:1px solid #eee8f2;border-radius:18px;padding:24px;">
+        <h2 style="font-size:20px;margin-bottom:16px;">Recent Check-In History</h2>
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                <thead>
+                    <tr style="text-align:left;border-bottom:1px solid #eee8f2;color:#645e6d;">
+                        <th style="padding:10px;">Contact</th>
+                        <th style="padding:10px;">Duration</th>
+                        <th style="padding:10px;">Started</th>
+                        <th style="padding:10px;">Expiry</th>
+                        <th style="padding:10px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_checkins %}
+                    <tr style="border-bottom:1px solid #f4edf7;">
+                        <td style="padding:10px;font-weight:600;">{{ item.trusted_contact }}</td>
+                        <td style="padding:10px;">{{ item.duration_minutes }} min</td>
+                        <td style="padding:10px;">{{ item.started_at|date:"d M Y, h:i A" }}</td>
+                        <td style="padding:10px;">{{ item.computed_expires_at|date:"d M Y, h:i A" }}</td>
+                        <td style="padding:10px;">
+                            <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:{% if item.status == 'active' %}#dcfce7{% elif item.status == 'completed' %}#dbeafe{% elif item.status == 'expired' %}#fee2e2{% else %}#f3f4f6{% endif %};color:{% if item.status == 'active' %}#15803d{% elif item.status == 'completed' %}#1d4ed8{% elif item.status == 'expired' %}#b91c1c{% else %}#4b5563{% endif %};">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="info-section">
+        <div class="info-card" onclick="focusDuration()">
+            <i class="fa-solid fa-clock"></i>
+            <div>
+                <h3>Set a duration</h3>
+                <p>Choose how long your check-in should remain active.</p>
+            </div>
+        </div>
+        <div class="info-card" onclick="focusContact()">
+            <i class="fa-solid fa-user-shield"></i>
+            <div>
+                <h3>Trusted contact</h3>
+                <p>Associate a trusted contact with your journey check-in.</p>
+            </div>
+        </div>
+        <div class="info-card" onclick="focusContact()">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+                <h3>Confirm you're safe</h3>
+                <p>End the check-in when you reach your destination safely.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="/static/checkin.js"></script>
+</body>
+</html>

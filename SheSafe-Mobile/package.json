@@ -1,6 +1,6 @@
 {
   "name": "shesafe-mobile",
-  "version": "1.0.0",
+  "version": "5.0.0",
   "main": "index.js",
   "dependencies": {
     "@react-native-async-storage/async-storage": "1.23.1",
@@ -8,7 +8,9 @@
     "@react-navigation/native": "^6.1.17",
     "@react-navigation/native-stack": "^6.9.26",
     "expo": "~51.0.38",
+    "expo-image-picker": "~15.0.7",
     "expo-location": "~17.0.1",
+    "expo-secure-store": "~13.0.2",
     "expo-sms": "~12.0.1",
     "expo-status-bar": "~1.12.1",
     "react": "18.2.0",

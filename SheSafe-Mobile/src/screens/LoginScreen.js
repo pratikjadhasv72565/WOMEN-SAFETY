@@ -1,127 +1,246 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ActivityIndicator,
-  Alert, StatusBar
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { API_BASE } from '../config';
+import { api } from '../services/api';
+import { getApiConfigError } from '../config';
+import { COLORS, SHADOW } from '../constants/theme';
 
-export default function LoginScreen({ navigation, onLogin }) {
-  const [username, setUsername] = useState('');
+export default function LoginScreen({ navigation, route, onLogin }) {
+  const [username, setUsername] = useState(route?.params?.registeredUsername || '');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState(route?.params?.successMessage || '');
 
-  async function handleLogin() {
-    if (!username.trim() || !password.trim()) {
-      Alert.alert('Error', 'Please enter username and password.');
+  const configError = getApiConfigError();
+
+  useEffect(() => {
+    if (route?.params?.successMessage) {
+      setSuccessMessage(route.params.successMessage);
+      setError('');
+      setPassword('');
+    }
+    if (route?.params?.registeredUsername) {
+      setUsername(route.params.registeredUsername);
+    }
+  }, [route?.params?.successMessage, route?.params?.registeredUsername]);
+
+  async function handleSubmit() {
+    setError('');
+    setSuccessMessage('');
+    if (configError) {
+      setError(configError);
       return;
     }
+    const cleanUser = username.trim();
+    if (!cleanUser || !password) {
+      setError('Please enter both your username/email and password.');
+      return;
+    }
+
     setLoading(true);
     try {
-      // 1. Get CSRF token
-      const csrfResp = await fetch(`${API_BASE}/accounts/csrf/`, { credentials: 'include' });
-      const csrfData = await csrfResp.json();
-      const csrfToken = csrfData.csrfToken;
-
-      // 2. Login
-      const resp = await fetch(`${API_BASE}/accounts/login/api/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': csrfToken,
-        },
-        body: JSON.stringify({ username: username.trim(), password }),
-        credentials: 'include',
-      });
-      const data = await resp.json();
-      if (data.success) {
-        await AsyncStorage.setItem('username', data.username || username);
-        onLogin(data.username || username);
-      } else {
-        Alert.alert('Login Failed', data.message || 'Invalid credentials.');
-      }
-    } catch (e) {
-      Alert.alert('Connection Error', `Could not reach ${API_BASE}. Make sure your Django server is running and accessible.`);
+      const res = await api.login(cleanUser, password, `Nari Suraksha & Sahayata Portal ${Platform.OS}`);
+      await onLogin(res.token, res.user);
+    } catch (err) {
+      setError(err.message || 'Unable to sign in. Please try again.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#7c3aed" />
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <View style={styles.brand}>
+            <View style={styles.logoBox}>
+              <Text style={{ fontSize: 32 }}>🛡️</Text>
+            </View>
+            <Text style={styles.brandTitle}>
+              Nari Suraksha &amp; <Text style={{ color: COLORS.primary }}>Sahayata Portal</Text>
+            </Text>
+            <Text style={styles.brandSub}>Women&apos;s Safety &amp; Empowerment</Text>
+          </View>
 
-      <View style={styles.header}>
-        <View style={styles.logoCircle}>
-          <Text style={styles.logoIcon}>🛡️</Text>
-        </View>
-        <Text style={styles.appName}>SheSafe</Text>
-        <Text style={styles.tagline}>Women Safety & Emergency SOS</Text>
-      </View>
+          <View style={[styles.card, SHADOW]}>
+            <Text style={styles.heading}>Welcome Back</Text>
+            <Text style={styles.sub}>Sign in to access your safety circle, check-ins, and SOS tools.</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Welcome Back</Text>
+            {configError ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{configError}</Text>
+              </View>
+            ) : null}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Username or Email"
-          placeholderTextColor="#a39cae"
-          value={username}
-          onChangeText={setUsername}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          placeholderTextColor="#a39cae"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
+            {successMessage ? (
+              <View style={styles.successBox}>
+                <Text style={styles.successText}>{successMessage}</Text>
+              </View>
+            ) : null}
 
-        <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginBtnText}>Login</Text>}
-        </TouchableOpacity>
+            {error ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
 
-        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.switchText}>
-            Don't have an account? <Text style={styles.switchLink}>Register</Text>
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </KeyboardAvoidingView>
+            <Text style={styles.label}>Username or Email</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your username or email"
+              placeholderTextColor={COLORS.textLight}
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={username}
+              onChangeText={setUsername}
+            />
+
+            <Text style={styles.label}>Password</Text>
+            <View style={styles.passwordRow}>
+              <TextInput
+                style={[styles.input, { flex: 1, marginBottom: 0, borderWidth: 0 }]}
+                placeholder="Enter your password"
+                placeholderTextColor={COLORS.textLight}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                value={password}
+                onChangeText={setPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword((prev) => !prev)}
+                style={styles.eyeBtn}
+                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.primary }}>
+                  {showPassword ? 'Hide' : 'Show'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.primaryBtn, loading && { opacity: 0.7 }]}
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color={COLORS.white} />
+              ) : (
+                <Text style={styles.primaryBtnText}>Sign In</Text>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.footerRow}>
+              <Text style={styles.footerText}>Don&apos;t have an account? </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setSuccessMessage('');
+                  navigation.navigate('Register');
+                }}
+              >
+                <Text style={styles.link}>Create Account</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#7c3aed', justifyContent: 'center' },
-  header: { alignItems: 'center', marginBottom: 28 },
-  logoCircle: {
-    width: 84, height: 84, borderRadius: 42,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center', alignItems: 'center', marginBottom: 12,
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+  container: { flexGrow: 1, justifyContent: 'center', padding: 20 },
+  brand: { alignItems: 'center', marginBottom: 24 },
+  logoBox: {
+    width: 68,
+    height: 68,
+    borderRadius: 20,
+    backgroundColor: COLORS.primaryLight,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
   },
-  logoIcon: { fontSize: 42 },
-  appName: { fontSize: 34, fontWeight: '800', color: '#fff', letterSpacing: 1 },
-  tagline: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginTop: 4 },
+  brandTitle: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: COLORS.text,
+    textAlign: 'center',
+    lineHeight: 28,
+    paddingHorizontal: 8,
+  },
+  brandSub: { fontSize: 13, color: COLORS.textMuted, marginTop: 4, textAlign: 'center' },
   card: {
-    backgroundColor: '#fff', marginHorizontal: 24,
-    borderRadius: 24, padding: 26,
-    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 20, elevation: 10,
+    backgroundColor: COLORS.surface,
+    borderRadius: 20,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
-  cardTitle: { fontSize: 22, fontWeight: '700', color: '#1e1b2e', marginBottom: 18 },
+  heading: { fontSize: 22, fontWeight: '800', color: COLORS.text },
+  sub: { fontSize: 13, color: COLORS.textMuted, marginTop: 4, marginBottom: 18, lineHeight: 19 },
+  errorBox: {
+    backgroundColor: COLORS.dangerLight,
+    borderColor: COLORS.dangerBorder,
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 14,
+  },
+  errorText: { color: COLORS.danger, fontSize: 13, fontWeight: '600' },
+  successBox: {
+    backgroundColor: COLORS.successLight,
+    borderColor: COLORS.successBorder,
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 14,
+  },
+  successText: { color: COLORS.success, fontSize: 13, fontWeight: '600' },
+  label: { fontSize: 13, fontWeight: '700', color: COLORS.text, marginBottom: 6 },
   input: {
-    borderWidth: 1.5, borderColor: '#e9e3f0', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 12,
-    fontSize: 15, color: '#1e1b2e', marginBottom: 14,
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: COLORS.text,
+    marginBottom: 14,
   },
-  loginBtn: {
-    backgroundColor: '#7c3aed', borderRadius: 14,
-    paddingVertical: 14, alignItems: 'center', marginTop: 4, marginBottom: 16,
+  passwordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    marginBottom: 18,
   },
-  loginBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  switchText: { textAlign: 'center', color: '#6b7280', fontSize: 13 },
-  switchLink: { color: '#7c3aed', fontWeight: '700' },
+  eyeBtn: { paddingHorizontal: 14, paddingVertical: 12 },
+  primaryBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  primaryBtnText: { color: COLORS.white, fontSize: 16, fontWeight: '800' },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },
+  footerText: { fontSize: 14, color: COLORS.textMuted },
+  link: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
 });

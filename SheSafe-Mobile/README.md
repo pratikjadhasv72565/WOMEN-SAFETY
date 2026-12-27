@@ -1,59 +1,55 @@
-# SheSafe Mobile App 📱🛡️
+# SheSafe 5.0 — Women's Safety Application
 
-Cross-platform React Native (Expo) mobile app for **SheSafe Women Safety**.
+Full-stack women's safety platform combining a **Django web & REST API backend** (`SheSafe-Mobile/SheSafe`) with a **React Native / Expo mobile application** (`SheSafe-Mobile`).
 
----
+## Features
 
-## ✨ Features
+- **Token-Authenticated Mobile API**: Secure opaque Bearer tokens (SHA-256 hashed in DB) stored on-device via `expo-secure-store`.
+- **Emergency SOS**: Requests foreground GPS permission safely, logs SOS events with coordinate validation & duplicate-submission protection, provides direct calling (`tel:`) and SMS composer (`expo-sms` / `sms:`).
+  - *Important honesty note*: Opening the SMS composer does **not** confirm that a message was sent or delivered. Automatic background SMS dispatch requires configuring an external provider (e.g., Twilio).
+- **Trusted Contacts (Guardians)**: Full add, edit, set-primary, delete, and call functionality synced across web and mobile with shared relationship choices.
+- **Safety Check-In**: Server-synced countdown timer (`active`, `completed`, `expired`, `cancelled`) with background-resume sync.
+  - *Important honesty note*: Check-in expiry is tracked on the server and device. Missed check-ins do **not** automatically call or text emergency services without an external dispatch gateway.
+- **Incident / Safety Reports**: Validated report submission with owner-only evidence uploads (`.jpg`, `.jpeg`, `.png`, `.webp`, `.pdf`, `.txt`, max 5 MB).
+- **Emergency Helplines & Guides**: Direct dials for 112, 181, 100, and 1091 plus practical safety guides.
 
-- **🚨 One-Tap Emergency SOS**:
-  - Automatically initiates phone call to the primary contact via native dialer.
-  - Fetches precise GPS coordinates and automatically composes/dispatches an emergency SMS with live Google Maps link.
-  - Logs the SOS event directly to the Django server.
-- **👥 Trusted Guardians Management**:
-  - View, add, set primary, and delete emergency contacts.
-  - Syncs directly with your SheSafe account database.
-- **📞 National Emergency Hotlines**:
-  - One-tap quick dials for National Emergency (112), Women Helpline (181), and Police (100).
-- **🔐 Secure Authentication**:
-  - Login & Registration synced with the Django backend.
-  - Persistent login via AsyncStorage.
+## 1. Run the Django Backend
 
----
-
-## 🚀 Quick Start & How to Run
-
-### 1. Configure the Backend URL
-Open `src/config.js` and set your backend server URL:
-
-```javascript
-// For testing on physical phone via Expo Go (use your PC's Wi-Fi IP):
-export const API_BASE = 'http://192.168.1.X:8000';
-
-// For Android Emulator:
-export const API_BASE = 'http://10.0.2.2:8000';
-
-// For deployed Production server:
-export const API_BASE = 'https://your-domain.onrender.com';
-```
-
-### 2. Start the Django Backend (in `SheSafe` directory)
 ```powershell
+# From repository root
+python -m pip install -r requirements.txt
+
+# Copy .env.example to .env and review values
+copy .env.example SheSafe-Mobile\SheSafe\.env
+
+# Run migrations and start dev server
+cd SheSafe-Mobile\SheSafe
+python manage.py migrate
 python manage.py runserver 0.0.0.0:8000
 ```
 
-### 3. Start the Mobile App (in `SheSafe-Mobile` directory)
+## 2. Run the React Native / Expo Mobile App
+
 ```powershell
-npm start
-# OR
+cd SheSafe-Mobile
+npm install
+
+# Copy .env.example to .env and set EXPO_PUBLIC_API_URL
+copy .env.example .env
+# Android Emulator: http://10.0.2.2:8000
+# Physical phone on same Wi-Fi: http://<YOUR_PC_LAN_IP>:8000
+# Production (HTTPS required): https://<your-domain>
+
 npx expo start
 ```
 
----
+## 3. API Documentation
 
-## 📱 Testing on Your Phone
+See [API_DOCS.md](../API_DOCS.md) for all endpoints, payloads, authentication headers, and status codes.
 
-1. Install **Expo Go** from Google Play Store (Android) or Apple App Store (iOS).
-2. Ensure your phone and PC are connected to the **same Wi-Fi network**.
-3. Scan the **QR Code** in your terminal using the Expo Go app.
-4. The SheSafe app will build and open directly on your mobile device!
+## 4. Production Deployment
+
+- Root `Procfile`, `build.sh`, and `render.yaml` target `SheSafe-Mobile/SheSafe`.
+- Set `DEBUG=False`, a strong `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, and `DATABASE_URL` (PostgreSQL).
+- Production enforces HTTPS (`SECURE_SSL_REDIRECT=True`, secure cookies, HSTS).
+- Configure `EXPO_PUBLIC_API_URL=https://<your-domain>` in EAS Build profiles before building release binaries.
