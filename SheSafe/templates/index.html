@@ -1,22 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SheSafe | Women's Safety & Empowerment Platform</title>
-    <meta name="description" content="SheSafe is an advanced digital safety and empowerment platform for women — featuring real-time emergency SOS, trusted contacts network, journey check-ins, safety reporting, and curated educational resources.">
+    <title>Nari Suraksha &amp; Sahayata Portal | Women's Safety &amp; Empowerment Platform</title>
+    <meta name="description"
+        content="Nari Suraksha &amp; Sahayata Portal is an advanced digital safety and empowerment platform for women — featuring real-time emergency SOS, trusted contacts network, journey check-ins, safety reporting, and curated educational resources.">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap"
+        rel="stylesheet">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- CSS -->
     <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .flash-messages {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 24px;
+        }
+
+        .flash-alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f5f0ff;
+            color: #6d28d9;
+            border: 1px solid #ddd6fe;
+        }
+
+        .flash-alert.is-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fca5a5;
+        }
+
+        .flash-alert.is-success {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #86efac;
+        }
+    </style>
 </head>
+
 <body>
 
     <!-- ================= NAVBAR ================= -->
@@ -26,7 +61,7 @@
                 <i class="fa-solid fa-shield-heart"></i>
             </div>
             <div>
-                <h2>She<span>Safe</span></h2>
+                <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
                 <small>Safety &amp; Empowerment</small>
             </div>
         </div>
@@ -50,10 +85,13 @@
                 <i class="fa-solid fa-circle-user"></i>
                 <span>{{ user.username }}</span>
             </div>
-            <a href="{% url 'logout' %}" class="nav-btn nav-btn-outline">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                Logout
-            </a>
+            <form method="POST" action="{% url 'logout' %}" style="display:inline;margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="nav-btn nav-btn-outline">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </button>
+            </form>
             {% else %}
             <a href="{% url 'login' %}" class="nav-btn nav-btn-outline">
                 <i class="fa-solid fa-right-to-bracket"></i>
@@ -76,6 +114,16 @@
     </header>
 
     <main>
+        {% if messages %}
+        <div class="flash-messages">
+            {% for msg in messages %}
+            <div role="alert"
+                class="flash-alert {% if 'error' in msg.tags %}is-error{% elif 'success' in msg.tags %}is-success{% endif %}">
+                {{ msg }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         <!-- ================= HERO SECTION ================= -->
         <section class="hero" id="home">
             <div class="hero-bg-orbs">
@@ -97,7 +145,9 @@
                 </h1>
 
                 <p class="hero-desc">
-                    SheSafe is a next-generation safety shield and community ecosystem designed specifically for women. Trigger instant GPS-enabled SOS alerts, track active travel journeys, connect with trusted lifelines, and access empowerment tools 24/7.
+                    Nari Suraksha &amp; Sahayata Portal is a next-generation safety shield and community ecosystem
+                    designed specifically for women. Trigger instant GPS-enabled SOS alerts, track active travel
+                    journeys, connect with trusted lifelines, and access empowerment tools 24/7.
                 </p>
 
                 <div class="hero-cta">
@@ -113,7 +163,7 @@
                     {% else %}
                     <a href="{% url 'register' %}" class="primary-btn pulse-effect">
                         <i class="fa-solid fa-shield-heart"></i>
-                        <span>Join SheSafe &bull; Free</span>
+                        <span>Join Nari Suraksha &amp; Sahayata Portal &bull; Free</span>
                     </a>
                     <a href="{% url 'login' %}" class="secondary-btn">
                         <span>Sign In</span>
@@ -133,7 +183,7 @@
                     </div>
                     <div class="trust-item">
                         <i class="fa-solid fa-circle-check"></i>
-                        <span>100% Free &amp; Encrypted</span>
+                        <span>Free &amp; Private Account</span>
                     </div>
                 </div>
             </div>
@@ -145,7 +195,7 @@
                 <div class="hero-main-card glass-morphism">
                     <div class="card-status-bar">
                         <span class="status-title">
-                            <i class="fa-solid fa-shield-halved"></i> SheSafe Shield
+                            <i class="fa-solid fa-shield-halved"></i> Nari Suraksha &amp; Sahayata Portal Shield
                         </span>
                         <span class="status-live">
                             <span class="pulse-dot"></span> Active
@@ -177,7 +227,7 @@
                     </div>
                     <div class="fc-text">
                         <strong>Live Check-In</strong>
-                        <small>Auto alerts on timer expiry</small>
+                        <small>Server-synced travel timer</small>
                     </div>
                 </div>
 
@@ -187,7 +237,7 @@
                     </div>
                     <div class="fc-text">
                         <strong>Trusted Network</strong>
-                        <small>Guardians notified instantly</small>
+                        <small>Quick call &amp; SMS composer</small>
                     </div>
                 </div>
 
@@ -231,7 +281,8 @@
             <div class="section-heading text-center">
                 <span class="badge-tag">COMPLETE SAFETY ECOSYSTEM</span>
                 <h2>Everything you need to feel confident &amp; safe</h2>
-                <p>Designed thoughtfully to provide instant response in crises and proactive prevention in daily life.</p>
+                <p>Designed thoughtfully to provide instant response in crises and proactive prevention in daily life.
+                </p>
             </div>
 
             <div class="features-grid">
@@ -244,7 +295,8 @@
                         <span class="f-tag red-tag">CRITICAL</span>
                     </div>
                     <h3>One-Tap SOS Emergency</h3>
-                    <p>Triggers immediate multi-channel alerts with precise live coordinates sent directly to your designated primary contact and trusted circle.</p>
+                    <p>Triggers immediate multi-channel alerts with precise live coordinates sent directly to your
+                        designated primary contact and trusted circle.</p>
                     <div class="fc-actions">
                         <button onclick="openSOS()" class="f-btn f-btn-sos">
                             <span>Open SOS Center</span>
@@ -262,7 +314,8 @@
                         <span class="f-tag purple-tag">PROACTIVE</span>
                     </div>
                     <h3>Smart Travel Check-In</h3>
-                    <p>Commuting alone or traveling late? Start an interactive timer. If you don't mark yourself safe within the set window, your guardians are automatically alerted.</p>
+                    <p>Commuting alone or traveling late? Start a server-synced timer and mark yourself safe when you
+                        arrive. Missed check-ins are flagged as expired in your history.</p>
                     <div class="fc-actions">
                         <a href="{% url 'checkin' %}" class="f-btn">
                             <span>Start Journey Check-In</span>
@@ -280,7 +333,8 @@
                         <span class="f-tag teal-tag">GUARDIANS</span>
                     </div>
                     <h3>Trusted Contacts Network</h3>
-                    <p>Add and organize family, close friends, or colleagues with custom relationship roles, primary SOS responder flags, and quick phone and SMS channels.</p>
+                    <p>Add and organize family, close friends, or colleagues with custom relationship roles, primary SOS
+                        responder flags, and quick phone and SMS channels.</p>
                     <div class="fc-actions">
                         <a href="{% url 'trusted_contacts' %}" class="f-btn">
                             <span>Manage My Network</span>
@@ -298,7 +352,8 @@
                         <span class="f-tag amber-tag">REPORTING</span>
                     </div>
                     <h3>Incident &amp; Hazard Logging</h3>
-                    <p>Privately document and track incidents, unsafe zones, or suspicious activities with media uploads, severity indicators, and precise timestamps.</p>
+                    <p>Privately document and track incidents, unsafe zones, or suspicious activities with media
+                        uploads, severity indicators, and precise timestamps.</p>
                     <div class="fc-actions">
                         <a href="{% url 'safety_report' %}" class="f-btn">
                             <span>Submit Safety Report</span>
@@ -316,7 +371,8 @@
                         <span class="f-tag indigo-tag">AWARENESS</span>
                     </div>
                     <h3>Curated Safety Library</h3>
-                    <p>Practical guides spanning situational awareness, cyber &amp; social media privacy, home security, solo traveling, and basic self-defense fundamentals.</p>
+                    <p>Practical guides spanning situational awareness, cyber &amp; social media privacy, home security,
+                        solo traveling, and basic self-defense fundamentals.</p>
                     <div class="fc-actions">
                         <a href="{% url 'resources' %}" class="f-btn">
                             <span>Explore Library</span>
@@ -334,7 +390,8 @@
                         <span class="f-tag blue-tag">DIRECT HELPLINES</span>
                     </div>
                     <h3>Instant Helplines &amp; Dialers</h3>
-                    <p>Direct integration with National Emergency Services (112), Women's Helpline (181), and Police (100) with automatic GPS location detection for operators.</p>
+                    <p>Direct integration with National Emergency Services (112), Women's Helpline (181), and Police
+                        (100) with automatic GPS location detection for operators.</p>
                     <div class="fc-actions">
                         <a href="#contact" class="f-btn">
                             <span>View Helplines</span>
@@ -374,7 +431,8 @@
                 <div class="safety-text-box">
                     <span class="badge-tag">EMPOWERED LIVING</span>
                     <h2>Safety is built on daily habits &amp; preparedness</h2>
-                    <p>Understanding your environment and having ready-to-use digital tools turns anxiety into confident action.</p>
+                    <p>Understanding your environment and having ready-to-use digital tools turns anxiety into confident
+                        action.</p>
 
                     <div class="checklist-grid">
                         <div class="check-item">
@@ -383,7 +441,8 @@
                             </div>
                             <div>
                                 <h4>Proactive Situational Awareness</h4>
-                                <p>Stay mindful in transit, keep eyes off the phone in secluded areas, and scan exits.</p>
+                                <p>Stay mindful in transit, keep eyes off the phone in secluded areas, and scan exits.
+                                </p>
                             </div>
                         </div>
 
@@ -393,7 +452,8 @@
                             </div>
                             <div>
                                 <h4>Pre-Planned Trusted Circles</h4>
-                                <p>Ensure at least 2 guardians have your SheSafe notifications active.</p>
+                                <p>Ensure at least 2 guardians have your Nari Suraksha &amp; Sahayata Portal
+                                    notifications active.</p>
                             </div>
                         </div>
 
@@ -499,7 +559,8 @@
                     <span class="badge-tag light-tag">FUTURE &amp; GROWTH</span>
                     <h2>Safety is your foundation.<br><span>Empowerment is your future.</span></h2>
                     <p>
-                        True safety isn't just reacting to danger — it's cultivating the confidence, financial freedom, career growth, and digital skills to achieve everything you dream of.
+                        True safety isn't just reacting to danger — it's cultivating the confidence, financial freedom,
+                        career growth, and digital skills to achieve everything you dream of.
                     </p>
 
                     <div class="empower-pills-list">
@@ -582,7 +643,8 @@
                         <h3>112</h3>
                         <p>Unified emergency for police, ambulance, fire &amp; disaster relief.</p>
                     </div>
-                    <button type="button" class="hl-dial-btn red-btn" onclick="event.stopPropagation(); handleEmergencyCall('112', 'National Emergency Response')">
+                    <button type="button" class="hl-dial-btn red-btn"
+                        onclick="event.stopPropagation(); handleEmergencyCall('112', 'National Emergency Response')">
                         <i class="fa-solid fa-phone"></i>
                         <span>Call 112</span>
                     </button>
@@ -599,7 +661,8 @@
                         <h3>181</h3>
                         <p>24/7 dedicated support for women facing harassment, violence, or distress.</p>
                     </div>
-                    <button type="button" class="hl-dial-btn purple-btn" onclick="event.stopPropagation(); handleEmergencyCall('181', 'Women Helpline')">
+                    <button type="button" class="hl-dial-btn purple-btn"
+                        onclick="event.stopPropagation(); handleEmergencyCall('181', 'Women Helpline')">
                         <i class="fa-solid fa-phone"></i>
                         <span>Call 181</span>
                     </button>
@@ -616,7 +679,8 @@
                         <h3>100</h3>
                         <p>Direct contact with local law enforcement control room.</p>
                     </div>
-                    <button type="button" class="hl-dial-btn blue-btn" onclick="event.stopPropagation(); handleEmergencyCall('100', 'Police Emergency')">
+                    <button type="button" class="hl-dial-btn blue-btn"
+                        onclick="event.stopPropagation(); handleEmergencyCall('100', 'Police Emergency')">
                         <i class="fa-solid fa-phone"></i>
                         <span>Call 100</span>
                     </button>
@@ -635,7 +699,8 @@
                         <i class="fa-solid fa-map-location-dot"></i> View My Location
                     </a>
                 </div>
-                <button type="button" class="notification-close" onclick="closeEmergencyNotification()" aria-label="Close notification">
+                <button type="button" class="notification-close" onclick="closeEmergencyNotification()"
+                    aria-label="Close notification">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -675,12 +740,13 @@
                         <i class="fa-solid fa-shield-heart"></i>
                     </div>
                     <div>
-                        <h2>She<span>Safe</span></h2>
+                        <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
                         <small>Safety &amp; Empowerment</small>
                     </div>
                 </div>
                 <p class="footer-desc">
-                    SheSafe is a dedicated women's safety ecosystem connecting users with guardians, instant emergency response, proactive check-ins, and empowerment resources.
+                    Nari Suraksha &amp; Sahayata Portal is a dedicated women's safety ecosystem connecting users with
+                    guardians, instant emergency response, proactive check-ins, and empowerment resources.
                 </p>
                 <div class="footer-socials">
                     <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -713,7 +779,12 @@
                 {% if user.is_authenticated %}
                 <a href="{% url 'checkin' %}">Dashboard</a>
                 <a href="{% url 'trusted_contacts' %}">My Safety Circle</a>
-                <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+                <form method="POST" action="{% url 'logout' %}" style="display:block;margin:4px 0;">
+                    {% csrf_token %}
+                    <button type="submit"
+                        style="color:inherit;background:none;border:none;padding:0;font:inherit;cursor:pointer;">Logout
+                        ({{ user.username }})</button>
+                </form>
                 {% else %}
                 <a href="{% url 'login' %}">Sign In</a>
                 <a href="{% url 'register' %}">Create Account</a>
@@ -723,19 +794,18 @@
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; 2026 SheSafe &bull; Women's Safety &amp; Empowerment Program. All rights reserved.</p>
+            <p>&copy; 2026 Nari Suraksha &amp; Sahayata Portal &bull; Women's Safety &amp; Empowerment Program. All
+                rights reserved.</p>
             <p>Designed with care for women's safety &amp; independence.</p>
         </div>
     </footer>
 
     <!-- ================= SOS MODAL ================= -->
     <div class="modal" id="sosModal" role="dialog" aria-modal="true" aria-labelledby="sosModalTitle">
-        <div class="modal-box"
-             id="sosModalBox"
-             data-phone="{{ primary_contact_phone }}"
-             data-name="{{ primary_contact_name }}"
-             data-display-phone="{{ primary_contact_display_phone }}"
-             data-has-contact="{{ has_trusted_contact|yesno:'true,false' }}">
+        <div class="modal-box" id="sosModalBox" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+            data-phone="{{ primary_contact_phone }}" data-name="{{ primary_contact_name }}"
+            data-display-phone="{{ primary_contact_display_phone }}"
+            data-has-contact="{{ has_trusted_contact|yesno:'true,false' }}">
 
             <button class="close-modal" onclick="closeSOS()" aria-label="Close emergency modal">
                 <i class="fa-solid fa-xmark"></i>
@@ -749,33 +819,36 @@
 
             <!-- Status line updated by JS -->
             <div id="sosStatusLine" class="sos-status-line">
-                <i class="fa-solid fa-satellite-dish fa-beat"></i>
-                <span id="sosStatusText">Activating emergency protocol...</span>
+                <i class="fa-solid fa-satellite-dish"></i>
+                <span id="sosStatusText">Preparing emergency options...</span>
             </div>
 
             <div class="modal-actions-list" id="sosActionsList">
 
                 {% if has_trusted_contact %}
                 <!-- CALL: Instant, no JS needed -->
-                <a href="tel:{{ primary_contact_phone }}"
-                   class="modal-call-btn red-btn sos-primary-call"
-                   id="sosPrimaryCallBtn">
+                <a href="tel:{{ primary_contact_phone }}" class="modal-call-btn red-btn sos-primary-call"
+                    id="sosPrimaryCallBtn">
                     <i class="fa-solid fa-phone-volume"></i>
                     <span>📞 Call {{ primary_contact_name }} ({{ primary_contact_display_phone }})</span>
                 </a>
 
                 <!-- SMS: href is updated by JS to include live location, falls back to basic SOS if no GPS -->
-                <a href="sms:{{ primary_contact_phone }}?body=🚨%20EMERGENCY%20SOS%20-%20SheSafe%0A%0AI%20need%20immediate%20help!%20Please%20call%20me%20right%20away."
-                   class="modal-call-btn purple-btn"
-                   id="sosPrimarySmsBtn">
+                <a href="sms:{{ primary_contact_phone }}?body=EMERGENCY%20SOS%20-%20Nari%20Suraksha%20%26%20Sahayata%20Portal%0A%0AI%20need%20immediate%20help!%20Please%20call%20me%20right%20away."
+                    class="modal-call-btn purple-btn" id="sosPrimarySmsBtn">
                     <i class="fa-solid fa-comment-sms"></i>
-                    <span>💬 SMS {{ primary_contact_name }} (with location)</span>
+                    <span>💬 Open SMS to {{ primary_contact_name }}</span>
                 </a>
+                <p style="font-size:12px;color:#6b7280;margin:2px 0 6px;line-height:1.4;text-align:center;">
+                    Opening your SMS app drafts a message only — you must tap <strong>Send</strong> inside your SMS app
+                    to deliver it.
+                </p>
 
                 {% else %}
                 <div class="sos-no-contact-warning">
                     <i class="fa-solid fa-circle-exclamation"></i>
-                    <span>No primary contact set. <a href="{% url 'trusted_contacts' %}">Add one now</a> for instant SOS.</span>
+                    <span>No primary contact set. <a href="{% url 'trusted_contacts' %}">Add one now</a> for instant
+                        SOS.</span>
                 </div>
                 {% endif %}
 
@@ -801,4 +874,5 @@
     <!-- Javascript -->
     <script src="/static/script.js"></script>
 </body>
+
 </html>

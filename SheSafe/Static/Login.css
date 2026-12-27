@@ -44,16 +44,12 @@ a {
     flex-direction: column;
 
     background:
-        radial-gradient(
-            circle at 15% 20%,
+        radial-gradient(circle at 15% 20%,
             #eee3ff,
-            transparent 32%
-        ),
-        linear-gradient(
-            135deg,
+            transparent 32%),
+        linear-gradient(135deg,
             #faf7ff,
-            #f1e9ff
-        );
+            #f1e9ff);
 }
 
 
@@ -148,7 +144,7 @@ a {
 }
 
 
-.left-content > p {
+.left-content>p {
     max-width: 500px;
 
     color: #6f6977;
@@ -331,7 +327,7 @@ a {
 }
 
 
-.input-box > i {
+.input-box>i {
     color: #999;
 
     font-size: 14px;
@@ -502,7 +498,7 @@ a {
 }
 
 
-.safe-note > i {
+.safe-note>i {
     color: #7c3aed;
 
     margin-top: 2px;
@@ -634,6 +630,7 @@ a {
     }
 
 }
+
 .login-error {
     display: flex;
     align-items: center;
@@ -654,6 +651,29 @@ a {
 }
 
 .login-error i {
+    font-size: 14px;
+}
+
+.login-success {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 15px;
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+
+    color: #065f46;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.login-success i {
     font-size: 14px;
 }
 
@@ -841,11 +861,23 @@ a {
 
 /* Shake animation for invalid submission */
 @keyframes shakeInvalid {
-    0%, 100% { transform: translateX(0); }
-    20%, 60% { transform: translateX(-6px); }
-    40%, 80% { transform: translateX(6px); }
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
 }
 
 .form-group.shake {
     animation: shakeInvalid .4s ease;
-}
+}

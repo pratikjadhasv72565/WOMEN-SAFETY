@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login | SheSafe</title>
+    <title>Login | Nari Suraksha &amp; Sahayata Portal</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@
             </div>
 
             <div>
-                <h2>She<span>Safe</span></h2>
+                <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
                 <small>Safety & Empowerment</small>
             </div>
         </div>
@@ -42,7 +42,7 @@
 
             <h1>
                 Welcome back to
-                <span>SheSafe.</span>
+                <span>Nari Suraksha &amp; Sahayata Portal.</span>
             </h1>
 
             <p>
@@ -82,7 +82,7 @@
 
                     <div>
                         <strong>Empowerment</strong>
-                        <small>Learn and grow with SheSafe</small>
+                        <small>Learn and grow with Nari Suraksha &amp; Sahayata Portal</small>
                     </div>
                 </div>
 
@@ -91,7 +91,7 @@
         </div>
 
         <div class="left-footer">
-            <span>© 2026 SheSafe</span>
+            <span>© 2026 Nari Suraksha &amp; Sahayata Portal</span>
             <span>Women's Safety & Empowerment</span>
         </div>
 
@@ -107,7 +107,7 @@
                     <i class="fa-solid fa-shield-heart"></i>
                 </div>
 
-                <h2>She<span>Safe</span></h2>
+                <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
             </div>
 
             <div class="login-heading">
@@ -117,15 +117,23 @@
                 <h1>Sign in to your account</h1>
 
                 <p>
-                    Enter your details to continue to SheSafe.
+                    Enter your details to continue to Nari Suraksha &amp; Sahayata Portal.
                 </p>
 
                 {% if error %}
-<div class="login-error">
+<div class="login-error" role="alert">
     <i class="fa-solid fa-circle-exclamation"></i>
     {{ error }}
 </div>
 {% endif %}
+                {% if messages %}
+                    {% for message in messages %}
+<div class="{% if 'error' in message.tags %}login-error{% else %}login-success{% endif %}" role="alert">
+    <i class="fa-solid {% if 'error' in message.tags %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+    {{ message }}
+</div>
+                    {% endfor %}
+                {% endif %}
 
             </div>
 

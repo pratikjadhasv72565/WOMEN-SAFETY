@@ -143,8 +143,11 @@ def register_page(request):
             phone_number=phone
         )
 
-        login(request, user)
-        return redirect("home")
+        messages.success(
+            request,
+            f"Account created for {user.username}! Please sign in to continue.",
+        )
+        return redirect("login")
 
     return render(request, "register.html")
 

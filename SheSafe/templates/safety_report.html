@@ -1,12 +1,10 @@
-{% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Safety Report | SheSafe</title>
+    <title>Safety Report | Nari Suraksha &amp; Sahayata Portal</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,8 +14,16 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <link rel="stylesheet"
-          href="/static.css">
+    <link rel="stylesheet" href="/static/safety_report.css">
+    <style>
+        .flash-messages { max-width: 1200px; margin: 20px auto 0; padding: 0 7%; }
+        .flash-alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; font-weight: 600; background: #f5f0ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+        .flash-alert.is-error { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .flash-alert.is-success { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .report-status-badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #ede9fe; color: #6d28d9; }
+        .report-status-badge.is-resolved { background: #dcfce7; color: #15803d; }
+        .report-status-badge.is-under-review { background: #fef3c7; color: #b45309; }
+    </style>
 </head>
 
 <body>
@@ -31,23 +37,27 @@
         </div>
 
         <div>
-            <h2>She<span>Safe</span></h2>
-            <small>Safety & Empowerment</small>
+            <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+            <small>Safety &amp; Empowerment</small>
         </div>
 
     </a>
 
     <nav>
         <a href="/">Home</a>
-        <a href="/#safety">Safety</a>
+        <a href="{% url 'checkin' %}">Check-In</a>
+        <a href="{% url 'trusted_contacts' %}">Contacts</a>
+        <a href="{% url 'safety_report' %}" style="color:#7c3aed;font-weight:700;">Report</a>
         <a href="{% url 'resources' %}">Resources</a>
-        <a href="/#empowerment">Empowerment</a>
     </nav>
 
-    <a href="/logout/" class="logout-btn">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        Logout
-    </a>
+    <form method="POST" action="{% url 'logout' %}" style="display:inline;margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn" style="border:none;cursor:pointer;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+    </form>
 
 </header>
 
@@ -69,9 +79,8 @@
             </h1>
 
             <p>
-                Share important information about a safety concern.
-                Your report helps create awareness and supports
-                safer communities.
+                Privately log safety concerns with optional supporting evidence.
+                Your reports are stored securely and visible only to your account.
             </p>
 
         </div>
@@ -85,6 +94,16 @@
         </div>
 
     </section>
+
+    {% if messages %}
+    <div class="flash-messages">
+        {% for msg in messages %}
+        <div role="alert" class="flash-alert {% if 'error' in msg.tags %}is-error{% elif 'success' in msg.tags %}is-success{% endif %}">
+            {{ msg }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
 
     <section class="report-section">
@@ -132,33 +151,19 @@
                                 name="report_type"
                                 required>
 
-                                <option value="">
-                                    Select report type
-                                </option>
-
-                                <option value="harassment">
-                                    Harassment
-                                </option>
-
-                                <option value="unsafe_location">
-                                    Unsafe Location
-                                </option>
-
-                                <option value="cyber_safety">
-                                    Cyber Safety
-                                </option>
-
-                                <option value="transport">
-                                    Transportation Safety
-                                </option>
-
-                                <option value="domestic">
-                                    Domestic Safety
-                                </option>
-
-                                <option value="other">
-                                    Other
-                                </option>
+                                <option value="">Select report type</option>
+                                {% if report_types %}
+                                {% for value, label in report_types %}
+                                <option value="{{ value }}" {% if form_data.report_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                                {% else %}
+                                <option value="harassment" {% if form_data.report_type == 'harassment' %}selected{% endif %}>Harassment</option>
+                                <option value="unsafe_location" {% if form_data.report_type == 'unsafe_location' %}selected{% endif %}>Unsafe Location</option>
+                                <option value="cyber_safety" {% if form_data.report_type == 'cyber_safety' %}selected{% endif %}>Cyber Safety</option>
+                                <option value="transport" {% if form_data.report_type == 'transport' %}selected{% endif %}>Transportation Safety</option>
+                                <option value="domestic" {% if form_data.report_type == 'domestic' %}selected{% endif %}>Domestic Safety</option>
+                                <option value="other" {% if form_data.report_type == 'other' %}selected{% endif %}>Other</option>
+                                {% endif %}
 
                             </select>
 
@@ -181,6 +186,8 @@
                                 type="text"
                                 id="location"
                                 name="location"
+                                maxlength="255"
+                                value="{{ form_data.location|default:'' }}"
                                 placeholder="Enter incident location"
                                 required>
 
@@ -207,6 +214,7 @@
                                 type="date"
                                 id="incident_date"
                                 name="incident_date"
+                                value="{{ form_data.incident_date|default:'' }}"
                                 required>
 
                         </div>
@@ -228,6 +236,7 @@
                                 type="time"
                                 id="incident_time"
                                 name="incident_time"
+                                value="{{ form_data.incident_time|default:'' }}"
                                 required>
 
                         </div>
@@ -247,8 +256,10 @@
                         id="description"
                         name="description"
                         rows="6"
-                        placeholder="Describe the safety concern..."
-                        required></textarea>
+                        minlength="10"
+                        maxlength="1000"
+                        placeholder="Describe the safety concern (minimum 10 characters)..."
+                        required>{{ form_data.description|default:'' }}</textarea>
 
                     <small class="character-count">
                         <span id="charCount">0</span>/1000 characters
@@ -274,18 +285,20 @@
                         </strong>
 
                         <small>
-                            Images or documents can be attached
+                            JPG, PNG, WEBP, PDF, or TXT &bull; Max 5 MB
                         </small>
 
                         <input
                             type="file"
                             id="evidence"
                             name="evidence"
+                            accept=".jpg,.jpeg,.png,.webp,.pdf,.txt"
                             hidden>
 
                     </label>
 
                     <div id="fileName"></div>
+                    <div id="fileError" style="color:#dc2626;font-size:13px;margin-top:6px;"></div>
 
                 </div>
 
@@ -296,12 +309,10 @@
 
                     <div>
 
-                        <strong>Your information matters</strong>
+                        <strong>Your reports are private</strong>
 
                         <p>
-                            Please avoid sharing unnecessary private
-                            information. Only provide details relevant
-                            to the safety concern.
+                            Submitted reports and attached evidence files are protected and only accessible by your account (and site administrators).
                         </p>
 
                     </div>
@@ -348,7 +359,7 @@
 
                     <li>
                         <i class="fa-solid fa-check"></i>
-                        Explain the concern clearly.
+                        Explain the concern clearly (10+ chars).
                     </li>
 
                     <li>
@@ -371,7 +382,7 @@
 
                 <p>
                     If you are in immediate danger, contact
-                    emergency services or a trusted person.
+                    emergency services or a trusted person directly.
                 </p>
 
                 <a href="tel:112">
@@ -383,6 +394,42 @@
 
         </aside>
 
+    </section>
+
+    <!-- ================= MY SUBMITTED REPORTS ================= -->
+    <section style="max-width:1200px;margin:0 auto 70px;padding:0 7%;">
+        <div style="background:#fff;border:1px solid #eee8f2;border-radius:20px;padding:28px;">
+            <h2 style="font-size:22px;margin-bottom:6px;">My Submitted Reports ({{ reports|length }})</h2>
+            <p style="color:#645e6d;font-size:14px;margin-bottom:20px;">Only you can view your saved reports and attached evidence files.</p>
+
+            {% if reports %}
+            <div style="display:grid;gap:14px;">
+                {% for report in reports %}
+                <div style="border:1px solid #eee8f2;border-radius:14px;padding:18px;background:#faf8fc;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                        <strong style="font-size:15px;">#{{ report.id }} &bull; {{ report.get_report_type_display }}</strong>
+                        <span class="report-status-badge {% if report.status == 'resolved' %}is-resolved{% elif report.status == 'under_review' %}is-under-review{% endif %}">
+                            {{ report.get_status_display }}
+                        </span>
+                    </div>
+                    <p style="font-size:13px;color:#645e6d;margin-bottom:8px;">
+                        <i class="fa-solid fa-location-dot"></i> {{ report.location }} &nbsp;&bull;&nbsp;
+                        <i class="fa-solid fa-calendar"></i> {{ report.incident_date|date:"d M Y" }} at {{ report.incident_time|time:"h:i A" }}
+                    </p>
+                    <p style="font-size:14px;color:#171321;margin-bottom:10px;white-space:pre-line;">{{ report.description }}</p>
+                    {% if report.evidence %}
+                    <a href="{{ report.evidence.url }}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#7c3aed;">
+                        <i class="fa-solid fa-paperclip"></i>
+                        Download Evidence
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:#948e9c;font-size:14px;">You haven't submitted any safety reports yet.</p>
+            {% endif %}
+        </div>
     </section>
 
 </main>
@@ -401,8 +448,8 @@
                 </div>
 
                 <div>
-                    <h2>She<span>Safe</span></h2>
-                    <small>Safety & Empowerment</small>
+                    <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+                    <small>Safety &amp; Empowerment</small>
                 </div>
 
             </div>
@@ -431,9 +478,8 @@
 
             <h4>Support</h4>
 
-            <a href="/safety-report/">Safety Report</a>
+            <a href="{% url 'safety_report' %}">Safety Report</a>
             <a href="/#contact">Emergency Help</a>
-            <a href="/#contact">Contact</a>
 
         </div>
 
@@ -443,7 +489,7 @@
     <div class="footer-bottom">
 
         <p>
-            © 2026 SheSafe. Women's Safety & Empowerment Program.
+            &copy; 2026 Nari Suraksha &amp; Sahayata Portal. Women's Safety &amp; Empowerment Program.
         </p>
 
         <p>
