@@ -1,5 +1,8 @@
-from django.shortcuts import render
+git status 
 
+git add . # to add in stage 
 
-def resources_page(request):
-    return render(request, "resources.html")
+git commit -m "Change's Name"
+
+git push origin main Apload the change's 
+ 
