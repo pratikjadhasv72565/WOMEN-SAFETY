@@ -20,6 +20,12 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .flash-messages { max-width: 1200px; margin: 16px auto 0; padding: 0 24px; }
+        .flash-alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; font-weight: 600; background: #f5f0ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+        .flash-alert.is-error { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .flash-alert.is-success { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    </style>
 </head>
 
 <body>
@@ -38,10 +44,10 @@
 
         <nav id="navMenu">
             <a href="#home" class="active">Home</a>
-            <a href="#features">Features</a>
-            <a href="#safety">Safety</a>
+            <a href="{% url 'safety_map' %}">Safety Map</a>
+            <a href="{% url 'intelligence_dashboard' %}">Crime Data</a>
+            <a href="{% url 'sakhi_connect' %}">Sakhi Connect</a>
             <a href="{% url 'resources' %}">Resources</a>
-            <a href="#empowerment">Empowerment</a>
             <a href="#contact">Emergency Help</a>
         </nav>
 
@@ -85,10 +91,9 @@
 
     <main>
         {% if messages %}
-        <div style="max-width:1200px;margin:16px auto 0;padding:0 24px;">
+        <div class="flash-messages">
             {% for msg in messages %}
-            <div role="alert"
-                style="padding:12px 16px;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:600;background:{% if msg.tags == 'error' %}#fee2e2{% elif msg.tags == 'success' %}#dcfce7{% else %}#f5f0ff{% endif %};color:{% if msg.tags == 'error' %}#b91c1c{% elif msg.tags == 'success' %}#15803d{% else %}#6d28d9{% endif %};border:1px solid {% if msg.tags == 'error' %}#fca5a5{% elif msg.tags == 'success' %}#86efac{% else %}#ddd6fe{% endif %};">
+            <div role="alert" class="flash-alert {% if 'error' in msg.tags %}is-error{% elif 'success' in msg.tags %}is-success{% endif %}">
                 {{ msg }}
             </div>
             {% endfor %}
@@ -115,7 +120,8 @@
                 </h1>
 
                 <p class="hero-desc">
-                    Nari Suraksha &amp; Sahayata Portal is a next-generation safety shield and community ecosystem designed specifically for women.
+                    Nari Suraksha &amp; Sahayata Portal is a next-generation safety shield and community ecosystem
+                    designed specifically for women.
                     Trigger instant GPS-enabled SOS alerts, track active travel journeys, connect with trusted
                     lifelines, and access empowerment tools 24/7.
                 </p>
@@ -369,6 +375,44 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- Card 7: Women Safety Intelligence & Live Alert Map -->
+                <div class="feature-card">
+                    <div class="fc-top">
+                        <div class="f-icon purple-icon">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <span class="f-tag purple-tag">INTELLIGENCE MAP</span>
+                    </div>
+                    <h3>Safety Intelligence &amp; Live Alert Map</h3>
+                    <p>Explore 2016–2023 official NCRB crime trends, verified unsafe-location alerts, route comparisons,
+                        and nearby police stations &amp; hospitals before travelling.</p>
+                    <div class="fc-actions">
+                        <a href="{% url 'safety_map' %}" class="f-btn">
+                            <span>Open Safety Map</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 8: Sakhi Connect -->
+                <div class="feature-card">
+                    <div class="fc-top">
+                        <div class="f-icon indigo-icon">
+                            <i class="fa-solid fa-user-secret"></i>
+                        </div>
+                        <span class="f-tag indigo-tag">ANONYMOUS CHAT</span>
+                    </div>
+                    <h3>Sakhi Connect &bull; Private Chat</h3>
+                    <p>Talk one-to-one in real time with another community member using auto-generated anonymous
+                        usernames without revealing your real name, email, or phone number.</p>
+                    <div class="fc-actions">
+                        <a href="{% url 'sakhi_connect' %}" class="f-btn">
+                            <span>Open Sakhi Connect</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -422,7 +466,8 @@
                             </div>
                             <div>
                                 <h4>Pre-Planned Trusted Circles</h4>
-                                <p>Ensure at least 2 guardians have your Nari Suraksha &amp; Sahayata Portal notifications active.</p>
+                                <p>Ensure at least 2 guardians have your Nari Suraksha &amp; Sahayata Portal
+                                    notifications active.</p>
                             </div>
                         </div>
 
@@ -714,7 +759,8 @@
                     </div>
                 </div>
                 <p class="footer-desc">
-                    Nari Suraksha &amp; Sahayata Portal is a dedicated women's safety ecosystem connecting users with guardians, instant emergency
+                    Nari Suraksha &amp; Sahayata Portal is a dedicated women's safety ecosystem connecting users with
+                    guardians, instant emergency
                     response, proactive check-ins, and empowerment resources.
                 </p>
                 <div class="footer-socials">
@@ -736,6 +782,9 @@
 
             <div class="footer-links-col">
                 <h4>Safety Tools</h4>
+                <a href="{% url 'safety_map' %}">Safety Intelligence Map</a>
+                <a href="{% url 'intelligence_dashboard' %}">Historical Crime Data</a>
+                <a href="{% url 'sakhi_connect' %}">Sakhi Connect Chat</a>
                 <a href="{% url 'checkin' %}">Safety Check-In</a>
                 <a href="{% url 'trusted_contacts' %}">Trusted Contacts</a>
                 <a href="{% url 'safety_report' %}">Safety Reports</a>
@@ -763,7 +812,8 @@
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; 2026 Nari Suraksha &amp; Sahayata Portal &bull; Women's Safety &amp; Empowerment Program. All rights reserved.</p>
+            <p>&copy; 2026 Nari Suraksha &amp; Sahayata Portal &bull; Women's Safety &amp; Empowerment Program. All
+                rights reserved.</p>
             <p>Designed with care for women's safety &amp; independence.</p>
         </div>
     </footer>

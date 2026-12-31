@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historical Crime Data Dashboard | Nari Suraksha &amp; Sahayata Portal</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/static/intelligence.css">
+</head>
+<body>
+
+<header class="intel-navbar">
+    <a href="/" class="intel-logo">
+        <div class="intel-logo-icon">
+            <i class="fa-solid fa-shield-heart"></i>
+        </div>
+        <div>
+            <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+            <small>Historical Crime Data Dashboard</small>
+        </div>
+    </a>
+
+    <nav class="intel-nav">
+        <a href="/">Home</a>
+        <a href="{% url 'safety_map' %}">Safety Map</a>
+        <a href="{% url 'intelligence_dashboard' %}" class="active">Crime Dashboard</a>
+        <a href="{% url 'sakhi_connect' %}">Sakhi Connect</a>
+        <a href="{% url 'checkin' %}">Check-In</a>
+        <a href="{% url 'trusted_contacts' %}">Contacts</a>
+        <a href="{% url 'safety_report' %}">Report</a>
+        <a href="{% url 'resources' %}">Resources</a>
+    </nav>
+
+    <div class="intel-actions">
+        <a href="{% url 'safety_map' %}" class="btn-primary">
+            <i class="fa-solid fa-map-location-dot"></i> Open Safety Map
+        </a>
+        {% if user.is_staff %}
+        <a href="/admin/intelligence/historicalcrimerecord/" class="btn-outline">Admin Datasets</a>
+        {% endif %}
+    </div>
+</header>
+
+<div class="disclaimer-banner" role="note">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+        <strong>Methodology &amp; Scope Notice:</strong>
+        National-level totals and State-level totals are kept in separate views so statistics with different geographical coverage are never silently combined.
+        {{ disclaimer }}
+    </div>
+</div>
+
+<main class="dash-container">
+    <div class="dash-header">
+        <div>
+            <h1>Historical Crime <span>Analytics (2016–2026)</span></h1>
+            <p style="color:#645e6d;font-size:14px;">Official National Crime Records Bureau (NCRB) &amp; Ministry of Home Affairs published records.</p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <select id="dashScope" style="height:40px;padding:0 12px;border:1px solid #e2dce8;border-radius:10px;">
+                <option value="national">National Scope (All-India)</option>
+                <option value="state">State Scope (e.g. Maharashtra)</option>
+            </select>
+
+            <select id="dashState" style="height:40px;padding:0 12px;border:1px solid #e2dce8;border-radius:10px;display:none;">
+                {% for st in states %}
+                {% if st != "India" %}
+                <option value="{{ st }}" {% if st == "Maharashtra" %}selected{% endif %}>{{ st }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+
+            <select id="dashYear" style="height:40px;padding:0 12px;border:1px solid #e2dce8;border-radius:10px;">
+                <option value="all">All Available Years</option>
+                {% for yr in all_years %}
+                <option value="{{ yr }}">{{ yr }}</option>
+                {% endfor %}
+            </select>
+
+            <select id="dashCategory" style="height:40px;padding:0 12px;border:1px solid #e2dce8;border-radius:10px;">
+                <option value="all">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div id="dashUnavailableBanner" class="unavailable-banner" style="margin:0 0 18px;" role="alert"></div>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <small>Reported Cases (Selected Scope)</small>
+            <h2 id="kpiTotal">--</h2>
+            <span id="kpiYearNote">Latest available reporting year</span>
+        </div>
+        <div class="kpi-card">
+            <small>Available Reporting Period</small>
+            <h2 id="kpiYearsRange">2016–2023</h2>
+            <span id="kpiUnavailableNote">2024–2026 pending official publication</span>
+        </div>
+        <div class="kpi-card">
+            <small>Primary Data Source</small>
+            <h2 style="font-size:18px;line-height:1.3;">NCRB Crime in India</h2>
+            <span>Ministry of Home Affairs, Govt. of India</span>
+        </div>
+    </section>
+
+    <section class="charts-grid">
+        <div class="chart-card">
+            <h3>Year-wise Trend (Registered Cases)</h3>
+            <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>Category-wise Breakdown</h3>
+            <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="chart-card" style="grid-column:1 / -1;">
+            <h3>Top States Comparison (Official State Totals)</h3>
+            <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
+        </div>
+    </section>
+
+    <section class="data-table-wrap">
+        <h3 style="margin-bottom:10px;">Official Dataset Records &amp; Sources</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Scope</th>
+                    <th>State / District</th>
+                    <th>Category</th>
+                    <th>Reported Cases</th>
+                    <th>Rate / Lakh</th>
+                    <th>Source &amp; Period</th>
+                </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+        </table>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
+<script src="/static/intelligence_dashboard.js"></script>
+</body>
+</html>

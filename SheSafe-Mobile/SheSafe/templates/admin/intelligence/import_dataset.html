@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width:760px;">
+  <p>
+    Upload a <strong>.csv</strong> or <strong>.json</strong> file containing aggregated official historical crime records.
+    Expected columns/keys:
+  </p>
+  <pre style="background:#f5f0ff;padding:12px;border-radius:8px;overflow-x:auto;">year,state,district,geo_level,category,reported_cases,rate_per_lakh,source,source_url,reporting_period,notes</pre>
+  <p style="font-size:13px;color:#555;">
+    Note: <code>district</code>, <code>rate_per_lakh</code>, <code>source_url</code>, <code>reporting_period</code>, and <code>notes</code> are optional.
+    Never upload victim identities or private addresses.
+  </p>
+  <form method="post" enctype="multipart/form-data" style="margin-top:16px;">
+    {% csrf_token %}
+    <div style="margin-bottom:14px;">
+      <input type="file" name="dataset_file" accept=".csv,.json" required>
+    </div>
+    <button type="submit" class="default" style="padding:8px 18px;cursor:pointer;">Upload &amp; Import</button>
+    <a href=".." style="margin-left:12px;">Cancel</a>
+  </form>
+</div>
+{% endblock %}

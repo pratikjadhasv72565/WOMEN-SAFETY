@@ -14,163 +14,561 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
         rel="stylesheet">
 
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet" href="/static/trusted_contacts.css">
+    <style>
+        .flash-messages {
+            max-width: 1200px;
+            margin: 0 auto 20px;
+        }
+
+        .flash-alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f5f0ff;
+            color: #6d28d9;
+            border: 1px solid #ddd6fe;
+        }
+
+        .flash-alert.is-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fca5a5;
+        }
+
+        .flash-alert.is-success {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #86efac;
+        }
+    </style>
 </head>
 
 <body>
 
-<header class="navbar">
+    <header class="navbar">
 
-    <a href="/" class="brand">
+        <a href="/" class="brand">
 
-        <div class="brand-icon">
-            <i class="fa-solid fa-shield-heart"></i>
-        </div>
-
-        <div>
-            <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
-            <small>Safety & Empowerment</small>
-        </div>
-
-    </a>
-
-
-    <nav>
-        <a href="/">Home</a>
-        <a href="{% url 'checkin' %}">Check-In</a>
-        <a href="{% url 'trusted_contacts' %}" style="color:#7c3aed;font-weight:700;">Contacts</a>
-        <a href="{% url 'safety_report' %}">Report</a>
-        <a href="{% url 'resources' %}">Resources</a>
-    </nav>
-
-
-    <form method="POST" action="{% url 'logout' %}" style="display:inline;margin:0;">
-        {% csrf_token %}
-        <button type="submit" class="logout-btn">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Logout
-        </button>
-    </form>
-
-</header>
-
-
-<main>
-
-<!-- ================= HERO ================= -->
-
-<section class="page-hero">
-
-    <div class="hero-content">
-
-        <div class="badge">
-
-            <i class="fa-solid fa-user-shield"></i>
-
-            TRUSTED SUPPORT
-
-        </div>
-
-
-        <h1>
-            Your <span>Trusted Contacts.</span>
-        </h1>
-
-
-        <p>
-            Keep important people close when you need support.
-            Your trusted contacts can be quickly called or alerted
-            with your current location during an emergency.
-        </p>
-
-
-        <div class="hero-features">
-
-            <div>
-                <i class="fa-solid fa-phone"></i>
-                <span>Quick Call</span>
+            <div class="brand-icon">
+                <i class="fa-solid fa-shield-heart"></i>
             </div>
 
             <div>
-                <i class="fa-solid fa-location-dot"></i>
-                <span>Live Location</span>
+                <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+                <small>Safety & Empowerment</small>
             </div>
 
-            <div>
-                <i class="fa-solid fa-bell"></i>
-                <span>Emergency Alert</span>
+        </a>
+
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="{% url 'safety_map' %}">Safety Map</a>
+            <a href="{% url 'sakhi_connect' %}">Sakhi Connect</a>
+            <a href="{% url 'checkin' %}">Check-In</a>
+            <a href="{% url 'trusted_contacts' %}" style="color:#7c3aed;font-weight:700;">Contacts</a>
+            <a href="{% url 'safety_report' %}">Report</a>
+            <a href="{% url 'resources' %}">Resources</a>
+        </nav>
+
+
+        <form method="POST" action="{% url 'logout' %}" style="display:inline;margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </form>
+
+    </header>
+
+
+    <main>
+
+        <!-- ================= HERO ================= -->
+
+        <section class="page-hero">
+
+            <div class="hero-content">
+
+                <div class="badge">
+
+                    <i class="fa-solid fa-user-shield"></i>
+
+                    TRUSTED SUPPORT
+
+                </div>
+
+
+                <h1>
+                    Your <span>Trusted Contacts.</span>
+                </h1>
+
+
+                <p>
+                    Keep important people close when you need support.
+                    Your trusted contacts can be quickly called or alerted
+                    with your current location during an emergency.
+                </p>
+
+
+                <div class="hero-features">
+
+                    <div>
+                        <i class="fa-solid fa-phone"></i>
+                        <span>Quick Call</span>
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>Live Location</span>
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-bell"></i>
+                        <span>Emergency Alert</span>
+                    </div>
+
+                </div>
+
             </div>
 
-        </div>
 
-    </div>
+            <div class="hero-visual">
 
+                <div class="hero-circle">
 
-    <div class="hero-visual">
+                    <i class="fa-solid fa-people-roof"></i>
 
-        <div class="hero-circle">
+                </div>
 
-            <i class="fa-solid fa-people-roof"></i>
+                <div class="pulse pulse-one"></div>
 
-        </div>
+                <div class="pulse pulse-two"></div>
 
-        <div class="pulse pulse-one"></div>
+            </div>
 
-        <div class="pulse pulse-two"></div>
-
-    </div>
-
-</section>
+        </section>
 
 
-<!-- ================= CONTACTS SECTION ================= -->
+        <!-- ================= CONTACTS SECTION ================= -->
 
-<section class="contacts-section">
+        <section class="contacts-section">
 
-    {% if messages %}
-    <div style="max-width:1200px;margin:0 auto 20px;">
-        {% for msg in messages %}
-        <div role="alert" style="padding:12px 16px;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:600;background:{% if msg.tags == 'error' %}#fee2e2{% elif msg.tags == 'success' %}#dcfce7{% else %}#f5f0ff{% endif %};color:{% if msg.tags == 'error' %}#b91c1c{% elif msg.tags == 'success' %}#15803d{% else %}#6d28d9{% endif %};border:1px solid {% if msg.tags == 'error' %}#fca5a5{% elif msg.tags == 'success' %}#86efac{% else %}#ddd6fe{% endif %};">
-            {{ msg }}
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for msg in messages %}
+                <div role="alert"
+                    class="flash-alert {% if 'error' in msg.tags %}is-error{% elif 'success' in msg.tags %}is-success{% endif %}">
+                    {{ msg }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
 
-    <div class="section-heading">
+            <div class="section-heading">
 
-        <span class="mini-title">
-            SAFETY NETWORK
-        </span>
+                <span class="mini-title">
+                    SAFETY NETWORK
+                </span>
 
-        <h2>
-            Build your trusted circle.
-        </h2>
+                <h2>
+                    Build your trusted circle.
+                </h2>
 
-        <p>
-            Add people you trust and alert them quickly whenever
-            you need help.
-        </p>
+                <p>
+                    Add people you trust and alert them quickly whenever
+                    you need help.
+                </p>
 
-    </div>
-
-
-    <div class="contacts-layout">
+            </div>
 
 
-        <!-- ================= ADD CONTACT ================= -->
+            <div class="contacts-layout">
 
-        <div class="add-contact-card">
 
-            <div class="card-header">
+                <!-- ================= ADD CONTACT ================= -->
 
-                <div class="header-icon">
+                <div class="add-contact-card">
 
-                    <i class="fa-solid fa-user-plus"></i>
+                    <div class="card-header">
+
+                        <div class="header-icon">
+
+                            <i class="fa-solid fa-user-plus"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <h3>
+                                Add Trusted Contact
+                            </h3>
+
+                            <p>
+                                Create a new safety contact.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <form method="POST" action="{% url 'add_contact' %}" id="contactForm">
+
+                        {% csrf_token %}
+
+
+                        <!-- NAME -->
+
+                        <div class="form-group">
+
+                            <label for="name">
+                                Full Name
+                            </label>
+
+
+                            <div class="input-wrapper">
+
+                                <i class="fa-solid fa-user"></i>
+
+                                <input type="text" id="name" name="name" placeholder="Enter contact name" required>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PHONE -->
+
+                        <div class="form-group">
+
+                            <label for="phone">
+                                Phone Number
+                            </label>
+
+
+                            <div class="input-wrapper">
+
+                                <i class="fa-solid fa-phone"></i>
+
+                                <input type="tel" id="phone" name="phone" placeholder="Enter phone number" required>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RELATIONSHIP -->
+
+                        <div class="form-group">
+
+                            <label for="relationship">
+                                Relationship
+                            </label>
+
+
+                            <div class="input-wrapper">
+
+                                <i class="fa-solid fa-people-arrows"></i>
+
+
+                                <select id="relationship" name="relationship" required>
+
+                                    <option value="">Select relationship</option>
+                                    {% for value, label in relationship_choices %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRIMARY CONTACT -->
+
+                        <label class="primary-option">
+
+                            <input type="checkbox" name="is_primary">
+
+                            <span class="custom-check">
+
+                                <i class="fa-solid fa-check"></i>
+
+                            </span>
+
+
+                            <span>
+
+                                <strong>
+                                    Make primary contact
+                                </strong>
+
+                                <small>
+                                    Use this person as your main trusted contact.
+                                </small>
+
+                            </span>
+
+                        </label>
+
+
+                        <!-- SUBMIT -->
+
+                        <button type="submit" class="add-btn">
+
+                            <i class="fa-solid fa-plus"></i>
+
+                            Add Trusted Contact
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ================= CONTACT LIST ================= -->
+
+                <div class="contact-list-area">
+
+
+                    <div class="list-heading">
+
+                        <div>
+
+                            <span class="mini-title">
+                                MY CONTACTS
+                            </span>
+
+                            <h2>
+                                Trusted people
+                            </h2>
+
+                        </div>
+
+
+                        <div class="contact-count">
+
+                            {{ contacts|length }}
+
+                            <span>
+                                Contacts
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if contacts %}
+
+
+                    <div class="contact-list">
+
+
+                        {% for contact in contacts %}
+
+
+                        <!-- CONTACT CARD -->
+
+                        <div class="contact-card {% if contact.is_primary %}primary-contact{% endif %}"
+                            data-id="{{ contact.id }}" data-name="{{ contact.name }}" data-phone="{{ contact.phone }}">
+
+
+                            <!-- AVATAR -->
+
+                            <div class="contact-avatar">
+
+                                {{ contact.name|first|upper }}
+
+                            </div>
+
+
+                            <!-- CONTACT INFORMATION -->
+
+                            <div class="contact-info">
+
+
+                                <div class="name-row">
+
+                                    <h3>
+                                        {{ contact.name }}
+                                    </h3>
+
+
+                                    {% if contact.is_primary %}
+
+                                    <span class="primary-badge">
+
+                                        <i class="fa-solid fa-star"></i>
+
+                                        Primary
+
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <span class="relationship">
+
+                                    <i class="fa-solid fa-user-group"></i>
+
+                                    {{ contact.get_relationship_display }}
+
+                                </span>
+
+
+                                <a href="tel:{{ contact.phone }}" class="phone">
+
+                                    <i class="fa-solid fa-phone"></i>
+
+                                    {{ contact.phone }}
+
+                                </a>
+
+                            </div>
+
+
+                            <!-- ACTION BUTTONS -->
+
+                            <div class="contact-actions">
+
+
+                                <!-- CALL -->
+
+                                <a href="tel:{{ contact.phone }}" class="action-btn call-btn"
+                                    title="Call {{ contact.name }}">
+
+                                    <i class="fa-solid fa-phone"></i>
+
+                                </a>
+
+
+                                <!-- EMERGENCY ALERT -->
+
+                                <button type="button" class="action-btn alert-btn" data-id="{{ contact.id }}"
+                                    data-name="{{ contact.name }}" data-phone="{{ contact.phone }}"
+                                    title="Emergency Alert">
+
+                                    <i class="fa-solid fa-bell"></i>
+
+                                </button>
+
+
+                                <!-- LOCATION -->
+
+                                <button type="button" class="action-btn location-btn" data-id="{{ contact.id }}"
+                                    data-name="{{ contact.name }}" data-phone="{{ contact.phone }}"
+                                    title="Share Location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                </button>
+
+
+                                <!-- SET PRIMARY -->
+                                {% if not contact.is_primary %}
+                                <form method="POST" action="{% url 'set_primary_contact' contact.id %}"
+                                    class="delete-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="action-btn" title="Set as Primary"
+                                        style="background:#fef3c7;color:#b45309;">
+                                        <i class="fa-solid fa-star"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                <!-- EDIT -->
+                                <button type="button" class="action-btn edit-btn" data-id="{{ contact.id }}"
+                                    data-name="{{ contact.name }}" data-phone="{{ contact.phone }}"
+                                    data-relationship="{{ contact.relationship }}"
+                                    data-primary="{{ contact.is_primary|yesno:'true,false' }}" title="Edit Contact"
+                                    style="background:#ede9fe;color:#6d28d9;">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+
+                                <!-- DELETE -->
+
+                                <form method="POST" action="{% url 'delete_contact' contact.id %}" class="delete-form">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="action-btn delete-btn" title="Delete">
+
+                                        <i class="fa-solid fa-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+
+                            </div>
+
+                        </div>
+
+
+                        {% endfor %}
+
+
+                    </div>
+
+
+                    {% else %}
+
+
+                    <!-- EMPTY STATE -->
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+
+                            <i class="fa-solid fa-user-group"></i>
+
+                        </div>
+
+
+                        <h3>
+                            No trusted contacts yet
+                        </h3>
+
+
+                        <p>
+                            Add someone you trust to build your personal
+                            safety network.
+                        </p>
+
+                    </div>
+
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= EMERGENCY INFORMATION ================= -->
+
+        <section class="emergency-info">
+
+            <div class="emergency-info-card">
+
+                <div class="emergency-info-icon">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
 
                 </div>
 
@@ -178,727 +576,301 @@
                 <div>
 
                     <h3>
-                        Add Trusted Contact
+                        Emergency Alert System
                     </h3>
 
+
                     <p>
-                        Create a new safety contact.
+                        Use the alert button to prepare an emergency SMS
+                        containing your current Google Maps location.
                     </p>
 
                 </div>
 
             </div>
 
-
-            <form
-                method="POST"
-                action="{% url 'add_contact' %}"
-                id="contactForm">
-
-                {% csrf_token %}
+        </section>
 
 
-                <!-- NAME -->
+        <!-- ================= PRIVACY ================= -->
 
-                <div class="form-group">
+        <section class="privacy-section">
 
-                    <label for="name">
-                        Full Name
-                    </label>
+            <div class="privacy-card">
 
+                <div class="privacy-icon">
 
-                    <div class="input-wrapper">
-
-                        <i class="fa-solid fa-user"></i>
-
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            placeholder="Enter contact name"
-                            required>
-
-                    </div>
+                    <i class="fa-solid fa-lock"></i>
 
                 </div>
 
-
-                <!-- PHONE -->
-
-                <div class="form-group">
-
-                    <label for="phone">
-                        Phone Number
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <i class="fa-solid fa-phone"></i>
-
-                        <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            placeholder="Enter phone number"
-                            required>
-
-                    </div>
-
-                </div>
-
-
-                <!-- RELATIONSHIP -->
-
-                <div class="form-group">
-
-                    <label for="relationship">
-                        Relationship
-                    </label>
-
-
-                    <div class="input-wrapper">
-
-                        <i class="fa-solid fa-people-arrows"></i>
-
-
-                        <select
-                            id="relationship"
-                            name="relationship"
-                            required>
-
-                            <option value="">Select relationship</option>
-                            {% for value, label in relationship_choices %}
-                            <option value="{{ value }}">{{ label }}</option>
-                            {% endfor %}
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-
-                <!-- PRIMARY CONTACT -->
-
-                <label class="primary-option">
-
-                    <input
-                        type="checkbox"
-                        name="is_primary">
-
-                    <span class="custom-check">
-
-                        <i class="fa-solid fa-check"></i>
-
-                    </span>
-
-
-                    <span>
-
-                        <strong>
-                            Make primary contact
-                        </strong>
-
-                        <small>
-                            Use this person as your main trusted contact.
-                        </small>
-
-                    </span>
-
-                </label>
-
-
-                <!-- SUBMIT -->
-
-                <button
-                    type="submit"
-                    class="add-btn">
-
-                    <i class="fa-solid fa-plus"></i>
-
-                    Add Trusted Contact
-
-                </button>
-
-            </form>
-
-        </div>
-
-
-        <!-- ================= CONTACT LIST ================= -->
-
-        <div class="contact-list-area">
-
-
-            <div class="list-heading">
 
                 <div>
 
-                    <span class="mini-title">
-                        MY CONTACTS
-                    </span>
-
-                    <h2>
-                        Trusted people
-                    </h2>
-
-                </div>
+                    <h3>
+                        Your contacts are private
+                    </h3>
 
 
-                <div class="contact-count">
-
-                    {{ contacts|length }}
-
-                    <span>
-                        Contacts
-                    </span>
+                    <p>
+                        Your trusted contacts are connected to your account
+                        and are not displayed to other users.
+                    </p>
 
                 </div>
 
             </div>
 
+        </section>
 
-            {% if contacts %}
+    </main>
 
 
-            <div class="contact-list">
+    <!-- ================= EMERGENCY MODAL ================= -->
 
+    <div class="alert-modal" id="alertModal">
 
-                {% for contact in contacts %}
 
+        <div class="alert-box">
 
-                <!-- CONTACT CARD -->
 
-                <div
-                    class="contact-card {% if contact.is_primary %}primary-contact{% endif %}"
-                    data-id="{{ contact.id }}"
-                    data-name="{{ contact.name }}"
-                    data-phone="{{ contact.phone }}">
+            <!-- CLOSE -->
 
+            <button type="button" class="close-alert" id="closeAlert">
 
-                    <!-- AVATAR -->
+                <i class="fa-solid fa-xmark"></i>
 
-                    <div class="contact-avatar">
+            </button>
 
-                        {{ contact.name|first|upper }}
 
-                    </div>
+            <!-- ICON -->
 
+            <div class="alert-icon">
 
-                    <!-- CONTACT INFORMATION -->
-
-                    <div class="contact-info">
-
-
-                        <div class="name-row">
-
-                            <h3>
-                                {{ contact.name }}
-                            </h3>
-
-
-                            {% if contact.is_primary %}
-
-                            <span class="primary-badge">
-
-                                <i class="fa-solid fa-star"></i>
-
-                                Primary
-
-                            </span>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <span class="relationship">
-
-                            <i class="fa-solid fa-user-group"></i>
-
-                            {{ contact.get_relationship_display }}
-
-                        </span>
-
-
-                        <a
-                            href="tel:{{ contact.phone }}"
-                            class="phone">
-
-                            <i class="fa-solid fa-phone"></i>
-
-                            {{ contact.phone }}
-
-                        </a>
-
-                    </div>
-
-
-                    <!-- ACTION BUTTONS -->
-
-                    <div class="contact-actions">
-
-
-                        <!-- CALL -->
-
-                        <a
-                            href="tel:{{ contact.phone }}"
-                            class="action-btn call-btn"
-                            title="Call {{ contact.name }}">
-
-                            <i class="fa-solid fa-phone"></i>
-
-                        </a>
-
-
-                        <!-- EMERGENCY ALERT -->
-
-                        <button
-                            type="button"
-                            class="action-btn alert-btn"
-                            data-id="{{ contact.id }}"
-                            data-name="{{ contact.name }}"
-                            data-phone="{{ contact.phone }}"
-                            title="Emergency Alert">
-
-                            <i class="fa-solid fa-bell"></i>
-
-                        </button>
-
-
-                        <!-- LOCATION -->
-
-                        <button
-                            type="button"
-                            class="action-btn location-btn"
-                            data-id="{{ contact.id }}"
-                            data-name="{{ contact.name }}"
-                            data-phone="{{ contact.phone }}"
-                            title="Share Location">
-
-                            <i class="fa-solid fa-location-dot"></i>
-
-                        </button>
-
-
-                        <!-- SET PRIMARY -->
-                        {% if not contact.is_primary %}
-                        <form method="POST" action="{% url 'set_primary_contact' contact.id %}" class="delete-form">
-                            {% csrf_token %}
-                            <button type="submit" class="action-btn" title="Set as Primary" style="background:#fef3c7;color:#b45309;">
-                                <i class="fa-solid fa-star"></i>
-                            </button>
-                        </form>
-                        {% endif %}
-
-                        <!-- EDIT -->
-                        <button
-                            type="button"
-                            class="action-btn edit-btn"
-                            data-id="{{ contact.id }}"
-                            data-name="{{ contact.name }}"
-                            data-phone="{{ contact.phone }}"
-                            data-relationship="{{ contact.relationship }}"
-                            data-primary="{{ contact.is_primary|yesno:'true,false' }}"
-                            title="Edit Contact"
-                            style="background:#ede9fe;color:#6d28d9;">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-
-                        <!-- DELETE -->
-
-                        <form
-                            method="POST"
-                            action="{% url 'delete_contact' contact.id %}"
-                            class="delete-form">
-
-                            {% csrf_token %}
-
-                            <button
-                                type="submit"
-                                class="action-btn delete-btn"
-                                title="Delete">
-
-                                <i class="fa-solid fa-trash"></i>
-
-                            </button>
-
-                        </form>
-
-
-                    </div>
-
-                </div>
-
-
-                {% endfor %}
-
+                <i class="fa-solid fa-bell"></i>
 
             </div>
 
 
-            {% else %}
+            <h2 id="modalTitle">
+                Emergency Alert
+            </h2>
 
 
-            <!-- EMPTY STATE -->
+            <p id="alertMessage">
+                Preparing emergency alert...
+            </p>
 
-            <div class="empty-state">
 
-                <div class="empty-icon">
+            <!-- PROGRESS -->
 
-                    <i class="fa-solid fa-user-group"></i>
+            <div class="alert-progress">
+
+                <div id="progressBar"></div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="alert-actions">
+
+
+                <!-- SMS -->
+
+                <a id="sendAlertBtn" class="send-alert-btn" href="#" style="display: none;">
+
+                    <i class="fa-solid fa-message"></i>
+
+                    Open Emergency SMS
+
+                </a>
+
+
+                <!-- MAP -->
+
+                <a id="mapBtn" href="#" target="_blank" rel="noopener noreferrer" class="map-btn"
+                    style="display: none;">
+
+                    <i class="fa-solid fa-map-location-dot"></i>
+
+                    View Google Maps Location
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <div class="footer-content">
+
+
+            <!-- FOOTER BRAND -->
+
+            <div class="footer-brand">
+
+                <div class="brand">
+
+                    <div class="brand-icon">
+
+                        <i class="fa-solid fa-shield-heart"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <h2>
+                            Nari Suraksha &amp; <span>Sahayata Portal</span>
+                        </h2>
+
+                        <small>
+                            Safety & Empowerment
+                        </small>
+
+                    </div>
 
                 </div>
-
-
-                <h3>
-                    No trusted contacts yet
-                </h3>
 
 
                 <p>
-                    Add someone you trust to build your personal
-                    safety network.
+                    Creating awareness, promoting safety and
+                    empowering women through technology.
                 </p>
 
             </div>
 
 
-            {% endif %}
+            <!-- PLATFORM -->
+
+            <div>
+
+                <h4>
+                    Platform
+                </h4>
+
+                <a href="/">
+                    Home
+                </a>
+
+                <a href="/#safety">
+                    Safety
+                </a>
+
+                <a href="{% url 'resources' %}">
+                    Resources
+                </a>
+
+                <a href="/#empowerment">
+                    Empowerment
+                </a>
+
+            </div>
+
+
+            <!-- SAFETY -->
+
+            <div>
+
+                <h4>
+                    Safety
+                </h4>
+
+
+                <a href="/trusted-contacts/">
+                    Trusted Contacts
+                </a>
+
+
+                <a href="/safety-report/">
+                    Safety Report
+                </a>
+
+
+                <a href="/#contact">
+                    Emergency Help
+                </a>
+
+            </div>
 
         </div>
 
-    </div>
 
-</section>
+        <!-- FOOTER BOTTOM -->
 
-
-<!-- ================= EMERGENCY INFORMATION ================= -->
-
-<section class="emergency-info">
-
-    <div class="emergency-info-card">
-
-        <div class="emergency-info-icon">
-
-            <i class="fa-solid fa-triangle-exclamation"></i>
-
-        </div>
-
-
-        <div>
-
-            <h3>
-                Emergency Alert System
-            </h3>
-
+        <div class="footer-bottom">
 
             <p>
-                Use the alert button to prepare an emergency SMS
-                containing your current Google Maps location.
+                © 2026 Nari Suraksha &amp; Sahayata Portal. Women's Safety & Empowerment Program.
+            </p>
+
+            <p>
+                Designed for awareness & empowerment.
             </p>
 
         </div>
 
-    </div>
+    </footer>
 
-</section>
 
+    <!-- ================= EDIT CONTACT MODAL ================= -->
 
-<!-- ================= PRIVACY ================= -->
-
-<section class="privacy-section">
-
-    <div class="privacy-card">
-
-        <div class="privacy-icon">
-
-            <i class="fa-solid fa-lock"></i>
-
-        </div>
-
-
-        <div>
-
-            <h3>
-                Your contacts are private
-            </h3>
-
-
-            <p>
-                Your trusted contacts are connected to your account
-                and are not displayed to other users.
-            </p>
-
-        </div>
-
-    </div>
-
-</section>
-
-</main>
-
-
-<!-- ================= EMERGENCY MODAL ================= -->
-
-<div
-    class="alert-modal"
-    id="alertModal">
-
-
-    <div class="alert-box">
-
-
-        <!-- CLOSE -->
-
-        <button
-            type="button"
-            class="close-alert"
-            id="closeAlert">
-
-            <i class="fa-solid fa-xmark"></i>
-
-        </button>
-
-
-        <!-- ICON -->
-
-        <div class="alert-icon">
-
-            <i class="fa-solid fa-bell"></i>
-
-        </div>
-
-
-        <h2 id="modalTitle">
-            Emergency Alert
-        </h2>
-
-
-        <p id="alertMessage">
-            Preparing emergency alert...
-        </p>
-
-
-        <!-- PROGRESS -->
-
-        <div class="alert-progress">
-
-            <div id="progressBar"></div>
-
-        </div>
-
-
-        <!-- ACTIONS -->
-
-        <div class="alert-actions">
-
-
-            <!-- SMS -->
-
-            <a
-                id="sendAlertBtn"
-                class="send-alert-btn"
-                href="#"
-                style="display: none;">
-
-                <i class="fa-solid fa-message"></i>
-
-                Open Emergency SMS
-
-            </a>
-
-
-            <!-- MAP -->
-
-            <a
-                id="mapBtn"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="map-btn"
-                style="display: none;">
-
-                <i class="fa-solid fa-map-location-dot"></i>
-
-                View Google Maps Location
-
-            </a>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- ================= FOOTER ================= -->
-
-<footer>
-
-    <div class="footer-content">
-
-
-        <!-- FOOTER BRAND -->
-
-        <div class="footer-brand">
-
-            <div class="brand">
-
-                <div class="brand-icon">
-
-                    <i class="fa-solid fa-shield-heart"></i>
-
-                </div>
-
-
-                <div>
-
-                    <h2>
-                        Nari Suraksha &amp; <span>Sahayata Portal</span>
-                    </h2>
-
-                    <small>
-                        Safety & Empowerment
-                    </small>
-
-                </div>
-
-            </div>
-
-
-            <p>
-                Creating awareness, promoting safety and
-                empowering women through technology.
-            </p>
-
-        </div>
-
-
-        <!-- PLATFORM -->
-
-        <div>
-
-            <h4>
-                Platform
-            </h4>
-
-            <a href="/">
-                Home
-            </a>
-
-            <a href="/#safety">
-                Safety
-            </a>
-
-            <a href="{% url 'resources' %}">
-                Resources
-            </a>
-
-            <a href="/#empowerment">
-                Empowerment
-            </a>
-
-        </div>
-
-
-        <!-- SAFETY -->
-
-        <div>
-
-            <h4>
-                Safety
-            </h4>
-
-
-            <a href="/trusted-contacts/">
-                Trusted Contacts
-            </a>
-
-
-            <a href="/safety-report/">
-                Safety Report
-            </a>
-
-
-            <a href="/#contact">
-                Emergency Help
-            </a>
-
-        </div>
-
-    </div>
-
-
-    <!-- FOOTER BOTTOM -->
-
-    <div class="footer-bottom">
-
-        <p>
-            © 2026 Nari Suraksha &amp; Sahayata Portal. Women's Safety & Empowerment Program.
-        </p>
-
-        <p>
-            Designed for awareness & empowerment.
-        </p>
-
-    </div>
-
-</footer>
-
-
-<!-- ================= EDIT CONTACT MODAL ================= -->
-
-<div class="alert-modal" id="editContactModal">
-    <div class="alert-box" style="text-align:left;max-width:440px;">
-        <button type="button" class="close-alert" id="closeEditModal">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-        <h2 style="margin-bottom:14px;">Edit Trusted Contact</h2>
-        <form method="POST" id="editContactForm" action="">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="editName">Full Name</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-user"></i>
-                    <input type="text" id="editName" name="name" maxlength="100" required>
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="editPhone">Phone Number</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-phone"></i>
-                    <input type="tel" id="editPhone" name="phone" maxlength="20" required>
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="editRelationship">Relationship</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-people-arrows"></i>
-                    <select id="editRelationship" name="relationship" required>
-                        {% for value, label in relationship_choices %}
-                        <option value="{{ value }}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-            <label class="primary-option" style="margin-bottom:16px;">
-                <input type="checkbox" id="editIsPrimary" name="is_primary">
-                <span class="custom-check"><i class="fa-solid fa-check"></i></span>
-                <span><strong>Primary contact</strong></span>
-            </label>
-            <button type="submit" class="add-btn">
-                <i class="fa-solid fa-floppy-disk"></i>
-                Save Changes
+    <div class="alert-modal" id="editContactModal">
+        <div class="alert-box" style="text-align:left;max-width:440px;">
+            <button type="button" class="close-alert" id="closeEditModal">
+                <i class="fa-solid fa-xmark"></i>
             </button>
-        </form>
+            <h2 style="margin-bottom:14px;">Edit Trusted Contact</h2>
+            <form method="POST" id="editContactForm" action="">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="editName">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="editName" name="name" maxlength="100" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">Phone Number</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" id="editPhone" name="phone" maxlength="20" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editRelationship">Relationship</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-people-arrows"></i>
+                        <select id="editRelationship" name="relationship" required>
+                            {% for value, label in relationship_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <label class="primary-option" style="margin-bottom:16px;">
+                    <input type="checkbox" id="editIsPrimary" name="is_primary">
+                    <span class="custom-check"><i class="fa-solid fa-check"></i></span>
+                    <span><strong>Primary contact</strong></span>
+                </label>
+                <button type="submit" class="add-btn">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Changes
+                </button>
+            </form>
+        </div>
     </div>
-</div>
 
-<!-- ================= JAVASCRIPT ================= -->
+    <!-- ================= JAVASCRIPT ================= -->
 
-<script src="/static/trusted_contacts.js"></script>
+    <script src="/static/trusted_contacts.js"></script>
 
 </body>
 

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Women Safety Intelligence &amp; Live Alert Map | Nari Suraksha &amp; Sahayata Portal</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="/static/intelligence.css">
+</head>
+<body>
+
+<header class="intel-navbar">
+    <a href="/" class="intel-logo">
+        <div class="intel-logo-icon">
+            <i class="fa-solid fa-shield-heart"></i>
+        </div>
+        <div>
+            <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+            <small>Safety Intelligence &amp; Live Alert Map</small>
+        </div>
+    </a>
+
+    <nav class="intel-nav">
+        <a href="/">Home</a>
+        <a href="{% url 'safety_map' %}" class="active">Safety Map</a>
+        <a href="{% url 'intelligence_dashboard' %}">Crime Dashboard</a>
+        <a href="{% url 'sakhi_connect' %}">Sakhi Connect</a>
+        <a href="{% url 'checkin' %}">Check-In</a>
+        <a href="{% url 'trusted_contacts' %}">Contacts</a>
+        <a href="{% url 'safety_report' %}">Report</a>
+        <a href="{% url 'resources' %}">Resources</a>
+    </nav>
+
+    <div class="intel-actions">
+        {% if user.is_authenticated %}
+        <button type="button" class="btn-primary" id="openReportModalBtn">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Report Unsafe Area
+        </button>
+        {% else %}
+        <a href="{% url 'login' %}?next=/safety-map/" class="btn-outline">Sign In to Report</a>
+        {% endif %}
+        <a href="/#contact" class="btn-sos-sm">
+            <i class="fa-solid fa-phone"></i> 112 / SOS
+        </a>
+    </div>
+</header>
+
+<div class="disclaimer-banner" role="note">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+        <strong>Important Notice:</strong> {{ disclaimer }}
+    </div>
+</div>
+
+<section class="toolbar" aria-label="Map filters and location search">
+    <div class="search-group">
+        <input type="text" id="locationSearch" placeholder="Search city or district (e.g., Pune, Mumbai, Nagpur, Delhi)...">
+        <button type="button" class="btn-primary" id="searchBtn">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+    </div>
+
+    <select id="categoryFilter" aria-label="Filter by crime category">
+        <option value="all">All Categories (Total Crimes Against Women)</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}">{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+
+    <select id="yearFilter" aria-label="Filter by year">
+        <option value="all">All Available Years (2016–2023)</option>
+        {% for yr in all_years %}
+        <option value="{{ yr }}" {% if yr == 2023 %}selected{% endif %}>
+            {{ yr }}{% if yr not in available_years %} (Data Unavailable){% endif %}
+        </option>
+        {% endfor %}
+    </select>
+
+    <a href="{% url 'intelligence_dashboard' %}" class="btn-outline">
+        <i class="fa-solid fa-chart-column"></i> Historical Dashboard
+    </a>
+</section>
+
+<div id="unavailableBanner" class="unavailable-banner" role="alert"></div>
+
+<main class="map-workspace">
+    <div id="safetyMap" aria-label="Interactive Women Safety Map"></div>
+
+    <aside class="side-panel">
+        <div class="panel-tabs">
+            <button type="button" class="panel-tab active" data-target="tabInfo">Safety Info</button>
+            <button type="button" class="panel-tab" data-target="tabAlerts">Live Alerts</button>
+            <button type="button" class="panel-tab" data-target="tabRoutes">Safer Route</button>
+        </div>
+
+        <!-- TAB 1: SAFETY INFORMATION & NEARBY SERVICES -->
+        <div id="tabInfo" class="tab-pane active">
+            <div class="info-box">
+                <h3><i class="fa-solid fa-layer-group"></i> Map Legend</h3>
+                <div class="legend-grid">
+                    <div class="legend-item"><span class="dot dot-red"></span> High Reported Activity</div>
+                    <div class="legend-item"><span class="dot dot-orange"></span> Moderate Activity</div>
+                    <div class="legend-item"><span class="dot dot-green"></span> Low / No Significant Data*</div>
+                    <div class="legend-item"><span class="dot dot-blue"></span> Police / Hospital</div>
+                    <div class="legend-item"><span class="dot dot-yellow"></span> Unverified Report</div>
+                </div>
+                <p style="font-size:11px;margin-top:6px;color:#645e6d;">
+                    *Green areas do not guarantee current safety. Click any shaded zone on the map to inspect official NCRB statistics.
+                </p>
+            </div>
+
+            <div class="info-box" id="selectedAreaBox">
+                <h3><i class="fa-solid fa-shield-halved"></i> SAFETY INFORMATION</h3>
+                <p>Select any shaded state/region on the map or search a city above to inspect:</p>
+                <ul style="font-size:12px;margin:8px 0 0 18px;color:#4b5563;">
+                    <li>Official NCRB historical statistics (2016–2023)</li>
+                    <li>Verified recent safety alerts</li>
+                    <li>Safety recommendations</li>
+                    <li>Nearby police stations &amp; hospitals</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3><i class="fa-solid fa-hospital"></i> Nearby Emergency Services</h3>
+                <div id="servicesList">
+                    <p style="font-size:12.5px;color:#645e6d;">Search a location or click a region on the map to load nearby police stations and hospitals from OpenStreetMap.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: LIVE SAFETY ALERTS -->
+        <div id="tabAlerts" class="tab-pane">
+            <div class="info-box">
+                <h3><i class="fa-solid fa-tower-broadcast"></i> Live Safety Alerts</h3>
+                <p id="lastUpdatedLabel" style="font-size:11.5px;color:#645e6d;">Auto-refreshes every 30 seconds.</p>
+                <p style="font-size:11.5px;color:#854d0e;margin-top:4px;">
+                    Unverified community submissions (Yellow) are awaiting admin review and are not confirmed crimes.
+                </p>
+            </div>
+            <div id="alertsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- TAB 3: SAFER ROUTE COMPARISON -->
+        <div id="tabRoutes" class="tab-pane">
+            <div class="info-box">
+                <h3><i class="fa-solid fa-route"></i> Compare Alternative Routes</h3>
+                <p style="margin-bottom:10px;">Compare routes by distance and verified portal alerts within 1 km.</p>
+                <div class="form-field">
+                    <label for="routeStart">Starting Location</label>
+                    <input type="text" id="routeStart" placeholder="e.g., Pune Station">
+                </div>
+                <div class="form-field">
+                    <label for="routeEnd">Destination Location</label>
+                    <input type="text" id="routeEnd" placeholder="e.g., Hinjewadi, Pune">
+                </div>
+                <button type="button" class="btn-primary" id="compareRouteBtn" style="width:100%;justify-content:center;">
+                    <i class="fa-solid fa-code-branch"></i> Compare Routes
+                </button>
+            </div>
+            <div id="routeResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+    </aside>
+</main>
+
+<section class="helpline-strip" aria-label="Emergency Helplines">
+    <div class="hl-strip-card">
+        <div><strong>112</strong><small>National Emergency (All-in-One)</small></div>
+        <a href="tel:112"><i class="fa-solid fa-phone"></i> Call 112</a>
+    </div>
+    <div class="hl-strip-card">
+        <div><strong>181</strong><small>24/7 Women Helpline</small></div>
+        <a href="tel:181"><i class="fa-solid fa-phone"></i> Call 181</a>
+    </div>
+    <div class="hl-strip-card">
+        <div><strong>100</strong><small>Police Control Room</small></div>
+        <a href="tel:100"><i class="fa-solid fa-phone"></i> Call 100</a>
+    </div>
+    <div class="hl-strip-card">
+        <div><strong>SOS &amp; Circle</strong><small>Your Saved Trusted Contacts</small></div>
+        <a href="{% url 'trusted_contacts' %}">Manage Contacts</a>
+    </div>
+</section>
+
+{% if user.is_authenticated %}
+<div class="intel-modal" id="reportAlertModal" role="dialog" aria-modal="true" aria-labelledby="reportAlertTitle">
+    <div class="intel-modal-box">
+        <button type="button" class="close-x" id="closeReportModalBtn" aria-label="Close modal">&times;</button>
+        <h2 id="reportAlertTitle">Report Unsafe Public Location</h2>
+        <p style="font-size:12.5px;color:#645e6d;margin-bottom:12px;">
+            Your identity is kept private. Reports enter <strong>Pending Verification</strong> until reviewed by an administrator.
+            Never enter victim names or private residential addresses.
+        </p>
+
+        <div id="alertFormMsg" class="form-msg"></div>
+
+        <form id="alertSubmitForm">
+            <div class="form-field">
+                <label for="alertCategory">Category</label>
+                <select id="alertCategory" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="alertLocation">General Public Location / Landmark</label>
+                <input type="text" id="alertLocation" maxlength="200" placeholder="e.g., Dark underpass near Metro Gate 2" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-field">
+                    <label for="alertState">State</label>
+                    <input type="text" id="alertState" value="Maharashtra" maxlength="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="alertDistrict">District / City</label>
+                    <input type="text" id="alertDistrict" maxlength="100" placeholder="e.g., Pune">
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-field">
+                    <label for="alertDate">Date</label>
+                    <input type="date" id="alertDate" required>
+                </div>
+                <div class="form-field">
+                    <label for="alertTime">Time</label>
+                    <input type="time" id="alertTime" required>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-field">
+                    <label for="alertLat">Latitude (optional — or click map)</label>
+                    <input type="text" id="alertLat" placeholder="e.g., 18.5204">
+                </div>
+                <div class="form-field">
+                    <label for="alertLng">Longitude (optional)</label>
+                    <input type="text" id="alertLng" placeholder="e.g., 73.8567">
+                </div>
+            </div>
+            <div class="form-field">
+                <label for="alertSeverity">Caution Level</label>
+                <select id="alertSeverity">
+                    <option value="low">Low / Advisory</option>
+                    <option value="moderate" selected>Moderate Caution</option>
+                    <option value="high">High Caution</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="alertDesc">Description (10–1000 chars, no personal info)</label>
+                <textarea id="alertDesc" rows="3" minlength="10" maxlength="1000" required placeholder="Describe the safety hazard or situation..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">
+                Submit for Admin Verification
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/static/intelligence_map.js"></script>
+</body>
+</html>

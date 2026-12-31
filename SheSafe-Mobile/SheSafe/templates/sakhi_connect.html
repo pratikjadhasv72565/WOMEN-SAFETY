@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakhi Connect — Anonymous Private Chat | Nari Suraksha &amp; Sahayata Portal</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/static/sakhi_connect.css">
+</head>
+<body>
+
+<header class="sakhi-navbar">
+    <a href="/" class="sakhi-logo">
+        <div class="sakhi-logo-icon">
+            <i class="fa-solid fa-shield-heart"></i>
+        </div>
+        <div>
+            <h2>Nari Suraksha &amp; <span>Sahayata Portal</span></h2>
+            <small>Sakhi Connect &bull; Anonymous Support Chat</small>
+        </div>
+    </a>
+
+    <nav class="sakhi-nav">
+        <a href="/">Home</a>
+        <a href="{% url 'safety_map' %}">Safety Map</a>
+        <a href="{% url 'sakhi_connect' %}" class="active">Sakhi Connect</a>
+        <a href="{% url 'checkin' %}">Check-In</a>
+        <a href="{% url 'trusted_contacts' %}">Contacts</a>
+        <a href="{% url 'resources' %}">Resources</a>
+    </nav>
+
+    <button type="button" class="identity-pill" id="openProfileModalBtn" title="Customize your anonymous profile">
+        <span id="myAvatarEmoji">🪷</span>
+        <span id="myAnonName">{{ profile.anonymous_username }}</span>
+        <i class="fa-solid fa-sliders"></i>
+    </button>
+</header>
+
+<div class="privacy-banner" role="note">
+    <i class="fa-solid fa-user-secret"></i>
+    <div>
+        <strong>Anonymous &amp; Private:</strong> Your real name, email, and phone number are never shown in Sakhi Connect.
+        Messages are encrypted at rest on the server; avoid sharing personal identifying details in chat.
+    </div>
+</div>
+
+{% if profile.is_suspended %}
+<div style="max-width:760px;margin:40px auto;padding:24px;background:#fee2e2;border:1px solid #fca5a5;border-radius:18px;color:#991b1b;text-align:center;">
+    <h2>Account Suspended</h2>
+    <p style="margin-top:8px;">Your Sakhi Connect access has been suspended by moderation. Reason: {{ profile.suspension_reason|default:"Policy violation" }}</p>
+</div>
+{% else %}
+<main class="chat-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-tabs">
+            <button type="button" class="s-tab active" data-pane="paneChats">Chats</button>
+            <button type="button" class="s-tab" data-pane="paneRequests">Requests</button>
+            <button type="button" class="s-tab" data-pane="paneDiscover">Discover</button>
+            <button type="button" class="s-tab" data-pane="paneReports">Reports</button>
+        </div>
+
+        <div class="sidebar-body">
+            <div id="paneChats" class="s-pane active"></div>
+            <div id="paneRequests" class="s-pane"></div>
+            <div id="paneDiscover" class="s-pane"></div>
+            <div id="paneReports" class="s-pane"></div>
+        </div>
+    </aside>
+
+    <!-- RIGHT CHAT WINDOW -->
+    <section class="chat-main">
+        <div class="chat-header" id="chatHeader" style="display:none;">
+            <div class="chat-peer">
+                <div class="avatar-circle" id="peerAvatar">🪷</div>
+                <div>
+                    <strong id="peerUsername" style="font-size:15px;">Sakhi</strong>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                        <span class="ws-pill" id="wsStatusPill">Connecting...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-header-actions">
+                <button type="button" class="mini-btn secondary" id="hideConvBtn" title="Remove from your chat list">
+                    <i class="fa-solid fa-eye-slash"></i> Close
+                </button>
+                <button type="button" class="mini-btn danger" id="reportPeerBtn">
+                    <i class="fa-solid fa-flag"></i> Report
+                </button>
+                <button type="button" class="mini-btn danger" id="blockPeerBtn">
+                    <i class="fa-solid fa-ban"></i> Block
+                </button>
+            </div>
+        </div>
+
+        <div class="messages-area" id="messagesArea">
+            <div class="empty-chat">
+                <div style="font-size:40px;margin-bottom:10px;">💜</div>
+                <h3>Welcome to Sakhi Connect</h3>
+                <p>Select an existing conversation on the left, accept a chat request, or visit <strong>Discover</strong> to connect anonymously with another community member.</p>
+            </div>
+        </div>
+
+        <form class="composer" id="messageForm" style="display:none;">
+            {% csrf_token %}
+            <input type="text" id="messageInput" maxlength="1000" placeholder="Write a supportive message anonymously..." autocomplete="off" required>
+            <button type="submit" id="sendMsgBtn">
+                <i class="fa-solid fa-paper-plane"></i> Send
+            </button>
+        </form>
+    </section>
+</main>
+{% endif %}
+
+<!-- PROFILE MODAL -->
+<div class="sakhi-modal" id="profileModal">
+    <div class="sakhi-modal-box">
+        <button type="button" class="close-modal-x" data-close="profileModal">&times;</button>
+        <h3>Anonymous Identity</h3>
+        <p style="font-size:12.5px;color:#645e6d;margin-bottom:12px;">
+            Your anonymous handle is <strong>{{ profile.anonymous_username }}</strong>. Real identity is never shared.
+        </p>
+        <form id="profileForm">
+            <div class="sakhi-field">
+                <label for="avatarSelect">Anonymous Avatar</label>
+                <select id="avatarSelect">
+                    {% for val, label in avatar_choices %}
+                    <option value="{{ val }}" {% if profile.avatar_key == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sakhi-field">
+                <label for="bioInput">Short Support Tagline (no personal info)</label>
+                <input type="text" id="bioInput" maxlength="160" value="{{ profile.bio }}">
+            </div>
+            <div class="sakhi-field" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="availCheck" style="width:auto;" {% if profile.is_available %}checked{% endif %}>
+                <label for="availCheck" style="margin:0;">Show me in Discover for new chat requests</label>
+            </div>
+            <button type="submit" class="mini-btn" style="width:100%;padding:10px;">Save Anonymous Profile</button>
+        </form>
+    </div>
+</div>
+
+<!-- ABUSE REPORT MODAL -->
+<div class="sakhi-modal" id="reportModal">
+    <div class="sakhi-modal-box">
+        <button type="button" class="close-modal-x" data-close="reportModal">&times;</button>
+        <h3>Report Abuse or Unsafe Behaviour</h3>
+        <p style="font-size:12.5px;color:#645e6d;margin-bottom:12px;">
+            Reporting <strong id="reportTargetName"></strong>. Reports are confidential and reviewed by moderators.
+        </p>
+        <form id="abuseReportForm">
+            <div class="sakhi-field">
+                <label for="reportReason">Reason</label>
+                <select id="reportReason" required>
+                    {% for val, label in report_reasons %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sakhi-field">
+                <label for="reportDetails">Details (10–500 characters)</label>
+                <textarea id="reportDetails" rows="3" minlength="10" maxlength="500" required placeholder="Describe what happened..."></textarea>
+            </div>
+            <button type="submit" class="mini-btn danger" style="width:100%;padding:10px;">Submit Confidential Report</button>
+        </form>
+    </div>
+</div>
+
+<script src="/static/sakhi_connect.js"></script>
+</body>
+</html>

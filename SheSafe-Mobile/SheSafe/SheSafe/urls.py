@@ -42,6 +42,13 @@ urlpatterns = [
 
     # Resources
     path("resources/", resources_views.resources_page, name="resources"),
+
+    # Women Safety Intelligence & Live Alert Map
+    path("safety-map/", include("intelligence.urls")),
+    path("api/intelligence/", include("intelligence.api_urls")),
+
+    # Sakhi Connect — Anonymous 1-to-1 Private Chat
+    path("sakhi-connect/", include("sakhi_connect.urls")),
 ]
 
 # Only serve static files via Django in DEBUG (WhiteNoise serves static in production).

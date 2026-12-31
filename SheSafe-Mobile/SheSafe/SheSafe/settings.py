@@ -146,6 +146,8 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 # ---------------------------------------------------------------------------
 
 INSTALLED_APPS = [
+    "daphne",
+    "channels",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -156,6 +158,8 @@ INSTALLED_APPS = [
     "reports",
     "contacts",
     "resources",
+    "intelligence",
+    "sakhi_connect",
 ]
 
 MIDDLEWARE = [
@@ -202,6 +206,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "SheSafe.wsgi.application"
 ASGI_APPLICATION = "SheSafe.asgi.application"
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    }
+}
 
 
 # ---------------------------------------------------------------------------

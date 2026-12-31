@@ -9,6 +9,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="/static/checkin.css">
+    <style>
+        .flash-messages { max-width: 1100px; margin: 0 auto 20px; }
+        .flash-alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; font-weight: 600; background: #f5f0ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+        .flash-alert.is-error { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .flash-alert.is-success { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .status-icon.is-active { background: #dcfce7; color: #15803d; }
+        .status-badge.is-active { background: #dcfce7; color: #15803d; }
+        .history-status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f3f4f6; color: #4b5563; }
+        .history-status-badge.is-active { background: #dcfce7; color: #15803d; }
+        .history-status-badge.is-completed { background: #dbeafe; color: #1d4ed8; }
+        .history-status-badge.is-expired { background: #fee2e2; color: #b91c1c; }
+    </style>
 </head>
 <body>
 
@@ -25,6 +37,8 @@
 
     <nav>
         <a href="/">Home</a>
+        <a href="{% url 'safety_map' %}">Safety Map</a>
+        <a href="{% url 'sakhi_connect' %}">Sakhi Connect</a>
         <a href="/checkin/" style="color:#7c3aed; font-weight:700;">Check-In</a>
         <a href="/trusted-contacts/">Contacts</a>
         <a href="/safety-report/">Report</a>
@@ -50,9 +64,9 @@
     </div>
 
     {% if messages %}
-    <div style="max-width:1100px;margin:0 auto 20px;">
+    <div class="flash-messages">
         {% for msg in messages %}
-        <div role="alert" style="padding:12px 16px;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:600;background:{% if msg.tags == 'error' %}#fee2e2{% elif msg.tags == 'success' %}#dcfce7{% else %}#f5f0ff{% endif %};color:{% if msg.tags == 'error' %}#b91c1c{% elif msg.tags == 'success' %}#15803d{% else %}#6d28d9{% endif %};border:1px solid {% if msg.tags == 'error' %}#fca5a5{% elif msg.tags == 'success' %}#86efac{% else %}#ddd6fe{% endif %};">
+        <div role="alert" class="flash-alert {% if 'error' in msg.tags %}is-error{% elif 'success' in msg.tags %}is-success{% endif %}">
             {{ msg }}
         </div>
         {% endfor %}
@@ -61,7 +75,7 @@
 
     <section class="checkin-container">
         <div class="status-card">
-            <div class="status-icon" {% if active_checkin %}style="background:#dcfce7; color:#15803d;"{% endif %}>
+            <div class="status-icon {% if active_checkin %}is-active{% endif %}">
                 <i class="fa-solid fa-shield-heart"></i>
             </div>
 
@@ -83,7 +97,7 @@
                 --:--
             </div>
 
-            <div class="status-badge" id="statusBadge" style="background:#dcfce7; color:#15803d;">
+            <div class="status-badge is-active" id="statusBadge">
                 <i class="fa-solid fa-circle"></i>
                 Active ({{ active_checkin.duration_minutes }} min)
             </div>
@@ -215,7 +229,7 @@
                         <td style="padding:10px;">{{ item.started_at|date:"d M Y, h:i A" }}</td>
                         <td style="padding:10px;">{{ item.computed_expires_at|date:"d M Y, h:i A" }}</td>
                         <td style="padding:10px;">
-                            <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:{% if item.status == 'active' %}#dcfce7{% elif item.status == 'completed' %}#dbeafe{% elif item.status == 'expired' %}#fee2e2{% else %}#f3f4f6{% endif %};color:{% if item.status == 'active' %}#15803d{% elif item.status == 'completed' %}#1d4ed8{% elif item.status == 'expired' %}#b91c1c{% else %}#4b5563{% endif %};">
+                            <span class="history-status-badge {% if item.status == 'active' %}is-active{% elif item.status == 'completed' %}is-completed{% elif item.status == 'expired' %}is-expired{% endif %}">
                                 {{ item.get_status_display }}
                             </span>
                         </td>
